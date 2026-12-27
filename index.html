@@ -168,7 +168,6 @@ tr.now td{background:var(--gold);font-weight:800}
     <section class="box">
       <h2>Сигналы</h2>
       <div class="gm"><label><input type="checkbox" id="snd"><span><b>Звук</b><small>Новый уровень, минута до конца, мини-игра</small></span></label></div>
-      <div class="gm"><label><input type="checkbox" id="voice"><span><b>Голос</b><small>Читает блайнды, мини-игру и баттон вслух</small></span></label></div>
     </section>
     <section class="box">
       <h2>Уровни</h2>
@@ -262,7 +261,7 @@ const KEY='poker-clock-1';
 const CREW=['Серега','Никита','Вадим','Эльдар','Эльвин'],OLD='Вадим,Серёга,Игрок 3,Игрок 4,Игрок 5';
 const SEATS=10,spread=a=>{const t=Array(SEATS).fill(null);a.forEach((n,i)=>t[Math.round(i*SEATS/a.length)]=n);return t};
 let sel0=null,focusName=false;
-let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,rmax:3,hu:true,snd:true,voice:false};
+let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,rmax:3,hu:true,snd:true};
 let S=null,undo=[];
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({C,S,undo}))}catch{}};
 const load=d=>{if(d?.C)C={...C,...d.C,g:{...C.g,...d.C.g}};if(C.pl){if(!d.C.tb)C.tb=spread(C.pl.join()===OLD?CREW:C.pl);delete C.pl}S=d?.S||null;if(S&&S.pl[0].s==null)S.pl.forEach((p,i)=>p.s=Math.round(i*SEATS/S.pl.length));S?.pl.forEach(p=>{p.r??=0;p.r2??=0});undo=d?.undo||[];if(undo[0]&&!undo[0].includes('"s":'))undo=[]};
@@ -306,11 +305,11 @@ const drawMini=()=>{
   S.mini={g,sb,bb};
   if(g==='nut')S.mini.has=live().map(p=>p.id);else S.mini.btn=btn??pick(g);
   S.mleft=S.cfg.iv*60000;
-  signal(3,g==='nut'?'Мини-игра: нат-кнопка. Раздайте каждому по фишке':`Доиграйте раздачу. Следующая: ${G[g].n}. Баттон: ${nm(S.mini.btn)}`)};
+  signal(3)};
 const enter=(quiet)=>{
   const s=seg();S.left=s.m*60000;S.warned=false;
-  if(s.brk){say('Ребаи закрыты. Меняем фишки по 1 на 5',s.m*60000);if(!quiet)signal(2,`Перерыв ${s.m} минут`)}
-  else{const [a,b]=LV[s.l];say(NOTE[s.l]||'',180000);if(!quiet)signal(2,`Новый уровень. Блайнды ${a}, ${b}`)}};
+  if(s.brk){say('Ребаи закрыты. Меняем фишки по 1 на 5',s.m*60000);if(!quiet)signal(2)}
+  else{say(NOTE[s.l]||'',180000);if(!quiet)signal(2)}};
 /* двигает время на dt; возвращает true, если что-то случилось */
 const advance=dt=>{
   let ch=false;
@@ -323,7 +322,7 @@ const advance=dt=>{
     if(m&&S.mleft<=0){undo=[];S.lastOut=null;drawMini();ch=true}
     if(!last&&S.left<=0){ch=true;if(S.i<S.seq.length-1){S.i++;enter()}else{S.left=0;say('Последний уровень: блайнды больше не растут',1e9)}}
   }
-  if(!S.warned&&S.left>0&&S.left<=60000&&seg().m>1){S.warned=true;signal(1,'Минута до конца')}
+  if(!S.warned&&S.left>0&&S.left<=60000&&seg().m>1){S.warned=true;signal(1)}
   return ch};
 const snap=()=>{S.lastOut=null;const {pl,bag,log,mini,held,last,lastG,mleft}=S;undo.push(JSON.stringify({pl,bag,log,mini,held,last,lastG,mleft}));if(undo.length>20)undo.shift()};
 const doUndo=()=>{const u=undo.pop();if(!u)return;const d=JSON.parse(u);if(d.mini||!S.mini)delete d.mleft;Object.assign(S,d);S.lastOut=null;unwin()};
@@ -342,7 +341,7 @@ const begin=()=>{
   undo=[];fill();enter(true);
   if(C.btn==null||C.tb[C.btn]==null)lot();const f=names[who.findIndex(x=>x.s===C.btn)];
   log(`Старт. Первый баттон: ${f}`);
-  signal(1,'Игра началась')};
+  signal(1)};
 /* ребаи */
 const rbOpen=()=>!seg().brk&&lvlIdx()<8,rbMax=()=>S.cfg.rmax||3;
 let tip='',tipT=0;
@@ -361,10 +360,9 @@ const wake=async()=>{
   if(lock&&!lock.released)return;
   try{lock=await navigator.wakeLock.request('screen');$('awake').hidden=true}catch{if(document.visibilityState==='visible')$('awake').hidden=false}};
 let mute=false;
-const signal=(n,text)=>{
+const signal=n=>{
   if(mute)return;
-  if(S.cfg.snd&&ac)try{for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.28;o.frequency.value=n===3?[660,880,1100][k]:n===2?[880,660][k]:740;o.type='triangle';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.27)}}catch{}
-  if(S.cfg.voice)try{const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),n*280)}catch{}};
+  if(S.cfg.snd&&ac)try{for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.28;o.frequency.value=n===3?[660,880,1100][k]:n===2?[880,660][k]:740;o.type='triangle';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.27)}}catch{}};
 
 /* подготовка: отрисовка */
 const cards=(a,b,s)=>`<span class="cards" aria-hidden="true"><span class="card">${a}<br>♠</span><span class="card${s==='s'?'':' r'}">${b}<br>${s==='s'?'♠':'♥'}</span></span>`;
@@ -389,7 +387,7 @@ const setup=()=>{
   $('sgm').innerHTML=Object.entries(G).map(([k,g])=>`<div class="gm"><label><input type="checkbox" id="g-${k}" data-g="${k}"${C.g[k]?' checked':''}><span><b>${g.n}</b><small>${g.d}</small></span></label>${
     k==='s72'&&C.g.s72?`<div class="row">${segm('b72',C.b72,bbs)}</div>`:''}${
     k==='hand'&&C.g.hand?`<div class="row">${segm('bh',C.bh,bbs)}</div><div class="row">${cards(...C.hand)}${sel('h0',C.hand[0])}${sel('h1',C.hand[1])}<button data-a="rh">Случайная</button></div>${C.hand[0]!==C.hand[1]?`<div class="row">${segm('hs',C.hand[2],Object.entries(SUIT))}</div>`:''}`:''}</div>`).join('');
-  for(const k of['snd','voice','hu'])$(k).checked=C[k];
+  for(const k of['snd','hu'])$(k).checked=C[k];
   $('iv').value=C.iv;sums()};
 
 /* игра: отрисовка */
@@ -510,7 +508,7 @@ const D={
     <p style="margin-top:12px">Баттон получает тот, кто реже всех был на нём в этой игре. При равенстве — кто реже был во всех мини-играх, затем следующий по часовой.</p><h3>Журнал</h3>${S.log.map(e=>`<p class="num">${e.t} ${esc(e.x)}</p>`).join('')}${close}`,
   dPl:()=>`<h2>Игроки и настройки</h2><p>Вылет и ребай можно отмечать прямо на столе: нажмите на имя или на красную кнопку рядом с ним.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}<small style="font-weight:500"> · ребаев ${p.r}</small></b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
     ${gaps().length?`<h3>Посадить нового игрока</h3><div class="row"><input id="newn" maxlength="16" placeholder="Имя" aria-label="Имя"><label class="row">между <select id="newa" style="background:#fff">${gaps().map(([s,a,b])=>`<option value="${s}">${esc(a)} и ${esc(b)}</option>`).join('')}</select></label><button class="dark" data-a="join">Посадить</button></div>`:''}
-    <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label><label class="row"><input type="checkbox" id="voice2"${S.cfg.voice?' checked':''}> Голос</label></div>${close}`,
+    <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label></div>${close}`,
   dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000, двойных не больше двух. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
   dNew:()=>`<h2>Начать новую игру?</h2><p>Уровни, время, блайнды, очередь мини-игр и журнал этой игры сотрутся. Имена и настройки останутся, их можно будет поменять.</p><div class="row end"><button class="pale" data-a="close">Играем дальше</button><button class="dark" data-a="wipe">Новая игра</button></div>`,
   rb:id=>{const p=byId(id),two=p.r2<2;return `<h2>Ребай: ${esc(p.n)}</h2><p>Выдать ${GIVE}.${two?' Для 1 000 добавить 1 × 500: это два входа, но один ребай.':' Ребаев по 1 000 уже было два, доступен только 500.'}</p><div class="tiles"><button class="dark" data-a="rbx" data-k="1" data-v="${id}">500</button>${two?`<button class="dark" data-a="rbx" data-k="2" data-v="${id}">1 000</button>`:''}</div>${close}`},
@@ -570,8 +568,8 @@ document.addEventListener('change',e=>{
   const t=e.target,id=t.id;
   if(t.dataset.g){C.g[t.dataset.g]=t.checked;setup()}
   else if(id==='h0'||id==='h1'){C.hand[+id[1]]=t.value;setup()}
-  else if(['snd','voice','hu'].includes(id))C[id]=t.checked;
-  else if(id==='snd2'||id==='voice2')S.cfg[id.slice(0,-1)]=C[id.slice(0,-1)]=t.checked;
+  else if(['snd','hu'].includes(id))C[id]=t.checked;
+  else if(id==='snd2')S.cfg.snd=C.snd=t.checked;
   else if(id==='iv2'){const v=minutes(t,1);if(v){S.cfg.iv=C.iv=v;S.mleft=Math.min(S.mleft,v*60000);clock()}else t.value=S.cfg.iv}
   else return;
   store()});
