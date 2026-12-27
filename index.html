@@ -159,7 +159,7 @@ tr.now td{background:var(--gold);font-weight:800}
   <p>Задайте игроков, минуты и мини-игры. После старта часы сами ведут уровни, выбирают мини-игру и называют, кто в ней на баттоне.</p>
   <div class="top">
   <section class="box" id="seatbox">
-    <div class="row" style="justify-content:space-between"><h2>Кто где сидит</h2><div class="row"><button data-a="lot">Разыграть баттон</button><button data-a="mixP">Перемешать места</button></div></div>
+    <div class="row" style="justify-content:space-between"><h2>Кто где сидит</h2><button data-a="mixP">Перемешать места</button></div>
     <div id="stable"><svg aria-hidden="true"></svg><div id="smid"></div><div id="sseats"></div></div>
   </section>
   <section class="box" id="chips"></section>
@@ -341,8 +341,8 @@ const begin=()=>{
     pl:names.map((n,id)=>newP(id,n,who[id].s)),bag:[],log:[],mini:null,held:null,last:rnd(names.length),lastG:null,msg:'',msgLeft:0};
   undo=[];fill();enter(true);
   if(C.btn==null||C.tb[C.btn]==null)lot();const f=names[who.findIndex(x=>x.s===C.btn)];
-  say(`Первый баттон: ${f}`,180000);log(`Старт. Первый баттон: ${f}`);
-  signal(1,`Поехали. Первый баттон: ${f}`)};
+  log(`Старт. Первый баттон: ${f}`);
+  signal(1,'Игра началась')};
 /* ребаи */
 const rbOpen=()=>!seg().brk&&lvlIdx()<8,rbMax=()=>S.cfg.rmax||3;
 let tip='',tipT=0;
@@ -410,7 +410,7 @@ const drawSetup=()=>{
   if(S)return;sspots=felt($('stable'),'s')||sspots;if(!sspots)return;
   $('sseats').innerHTML=C.tb.map((n,i)=>`<button class="seat${n==null?' free':''}${sel0===i?' sel':''}" data-a="seat" data-v="${i}" style="left:${sspots[i].x}px;top:${sspots[i].y}px"${n==null?' aria-label="Свободное место"':''}>${n==null?'+':`<span>${esc(n||'Игрок')}</span>${C.btn===i?'<i class="d" title="Первый баттон">BTN</i>':''}`}</button>`).join('');
   $('smid').innerHTML=sel0==null?'<b>Перетащите имя на нужное место</b><span class="hint">Или нажмите на имя, потом на место. Нажмите «+», чтобы добавить игрока.</span>'
-    :`<input id="sname" maxlength="16" value="${esc(C.tb[sel0])}" placeholder="Имя" aria-label="Имя игрока"><div class="row" style="justify-content:center"><button class="go" data-a="seatOk">Готово</button>${C.btn===sel0?'':'<button data-a="setBtn">Дать баттон</button>'}<button data-a="unseat">Убрать</button></div><span class="hint">Нажмите другое место, чтобы пересадить.</span>`;
+    :`<input id="sname" maxlength="16" value="${esc(C.tb[sel0])}" placeholder="Имя" aria-label="Имя игрока"><div class="row" style="justify-content:center"><button class="go" data-a="seatOk">Готово</button><button data-a="unseat">Убрать</button></div><span class="hint">Нажмите другое место, чтобы пересадить.</span>`;
   if(focusName){focusName=false;$('sname')?.focus()}};
 const chipBox=()=>{
   const n=C.tb.filter(x=>x!=null).length,few=CHIP.some(c=>c[3]*n>c[4]);
@@ -522,7 +522,7 @@ const show=(k,v)=>{dNow=[k,v];dlg.innerHTML=D[k](v);if(!dlg.open)dlg.showModal()
 /* действия */
 const A={
   seat(v){v=+v;if(dragged)return 1;if(sel0!=null&&sel0!==v){swap(sel0,v);sel0=null}else if(sel0===v)sel0=null;else{if(C.tb[v]==null)C.tb[v]='';sel0=v;focusName=!C.tb[v]}},
-  seatOk(){sel0=null},setBtn(){C.btn=sel0;sel0=null},lot(){lot();sel0=null},unseat(){C.tb[sel0]=null;sel0=null},
+  seatOk(){sel0=null},unseat(){C.tb[sel0]=null;sel0=null},
   mixP(){const i=C.tb.flatMap((n,k)=>n==null?[]:[k]),a=shuffle(i.map(k=>C.tb[k]));i.forEach((k,j)=>C.tb[k]=a[j]);sel0=null},
   defM(){C.min=defMin();C.brk=10;$('all').value=''},b72(v){C.b72=+v},bh(v){C.bh=+v},hs(v){C.hand[2]=v},
   rh(){do C.hand=[RANK[rnd(13)],RANK[rnd(13)],C.hand[2]];while([...C.hand.slice(0,2)].sort().join()==='2,7');if(RANK.indexOf(C.hand[0])<RANK.indexOf(C.hand[1]))C.hand=[C.hand[1],C.hand[0],C.hand[2]]},
