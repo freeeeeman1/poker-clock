@@ -315,12 +315,13 @@ const enter=(quiet)=>{
   const s=seg();S.left=s.m*60000;S.warned=false;S.hold=false;
   if(s.brk){say('Ребаи закрыты. Меняем фишки по 1 на 5',s.m*60000);if(!quiet)signal(2)}
   else{say(NOTE[s.l]||'',180000);if(!quiet)signal(2)}};
-/* выпала мини-игра — часы встают, закончилась — идут дальше, если шли до неё.
+/* выпала мини-игра — часы встают, закончилась — идут дальше, если шли до неё. NUT часы не держит: это обычные раздачи.
    S.fm: пауза для этой мини-игры уже ставилась, S.mp: после неё пустить часы */
 const settle=()=>{
   if(!S)return;
-  if(S.mini&&!S.fm){S.fm=true;S.mp=S.run;S.run=false}
-  else if(!S.mini&&S.fm){S.fm=false;if(S.mp&&live().length>1){S.run=true;S.at=Date.now()}S.mp=false}};
+  const f=!!S.mini&&S.mini.g!=='nut';
+  if(f&&!S.fm){S.fm=true;S.mp=S.run;S.run=false}
+  else if(!f&&S.fm){S.fm=false;if(S.mp&&live().length>1){S.run=true;S.at=Date.now()}S.mp=false}};
 /* двигает время на dt; возвращает true, если что-то случилось */
 const advance=dt=>{
   if(S.hold)return false;
@@ -339,8 +340,8 @@ const advance=dt=>{
   return ch};
 const snap=()=>{S.lastOut=null;const {pl,bag,log,mini,held,last,lastG,mleft}=S;undo.push(JSON.stringify({pl,bag,log,mini,held,last,lastG,mleft}));if(undo.length>20)undo.shift()};
 const doUndo=()=>{const u=undo.pop();if(!u)return;const d=JSON.parse(u);if(d.mini||!S.mini)delete d.mleft;Object.assign(S,d);S.lastOut=null;unwin()};
-/* главная кнопка завершает мини-игру; у NUT — только когда фишка осталась одна */
-const playedBtn=()=>!!S.mini&&!S.run&&(S.mini.g!=='nut'||!!S.mini.pay);
+/* пока часы стоят из-за мини-игры, главная кнопка её завершает */
+const playedBtn=()=>!!S.mini&&!S.run&&S.mini.g!=='nut';
 const unwin=()=>{if(live().length>1&&S.msg.startsWith('Победа')){S.msg='';S.run=true;S.at=Date.now()}};
 const fixMini=()=>{
   const m=S.mini,n=live().length;
@@ -529,7 +530,7 @@ const D={
   dPl:()=>`<h2>Игроки и настройки</h2><p>Вылет и ребай можно отмечать прямо на столе: нажмите на имя или на красную кнопку рядом с ним.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}<small style="font-weight:500"> · ребаев ${p.r}</small></b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
     ${gaps().length?`<h3>Посадить нового игрока</h3><div class="row"><input id="newn" maxlength="16" placeholder="Имя" aria-label="Имя"><label class="row">между <select id="newa" style="background:#fff">${gaps().map(([s,a,b])=>`<option value="${s}">${esc(a)} и ${esc(b)}</option>`).join('')}</select></label><button class="dark" data-a="join">Посадить</button></div>`:''}
     <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label><label class="row"><input type="checkbox" id="wait2"${S.cfg.wait?' checked':''}> Уровни вручную</label></div>${close}`,
-  dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000, двойных не больше двух. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>На время мини-игры часы стоят, после неё идут дальше сами.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
+  dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000, двойных не больше двух. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>На время мини-игры часы стоят, после неё идут дальше сами. При NUT-кнопке часы не останавливаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
   dNew:()=>`<h2>Начать новую игру?</h2><p>Уровни, время, блайнды, очередь мини-игр и журнал этой игры сотрутся. Имена и настройки останутся, их можно будет поменять.</p><div class="row end"><button class="pale" data-a="close">Играем дальше</button><button class="dark" data-a="wipe">Новая игра</button></div>`,
   rb:id=>{const p=byId(id),two=p.r2<2;return `<h2>Ребай: ${esc(p.n)}</h2><p>Выдать ${GIVE}.${two?' Для 1 000 добавить 1 × 500: это два входа, но один ребай.':' Ребаев по 1 000 уже было два, доступен только 500.'}</p><div class="tiles"><button class="dark" data-a="rbx" data-k="1" data-v="${id}">500</button>${two?`<button class="dark" data-a="rbx" data-k="2" data-v="${id}">1 000</button>`:''}</div>${close}`},
   bn:k=>`<h2>${k==='s72'?'7-2':'Рука вечера'}: кто выиграл?</h2><p>Карты нужно показать.</p><div class="tiles">${live().map(p=>`<button class="dark" data-a="bnw" data-k="${k}" data-v="${p.id}">${esc(p.n)}</button>`).join('')}</div>${close}`,
