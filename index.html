@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Турнирные часы</title>
+<meta name="claude:search" content="Покерный таймер для домашнего турнира: обратный отсчёт уровней и блайндов плюс отсчёт до мини-игр (бум-пот, NUT-кнопка, ананас, флоп до ставок, одна карта открыта, 7-2, рука вечера). Перед стартом задают игроков, минуты уровней и набор мини-игр. Баттон в мини-играх часы назначают сами и ведут таблицу очереди. На экране зелёный стол с местами игроков и большим таймером. Похоже на poker clock, blind timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--room:#082c20;--felt:#0f5a40;--felt2:#0b4632;--ivory:#f1efe8;--ink:#14201b;--soft:#b9d3c6;--gold:#f2c230;--red:#d9282f;--line:rgba(255,255,255,.16);--head:Unbounded,Manrope,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ivory);font:500 16px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0;font-weight:800}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;cursor:pointer}
+button:hover{background:rgba(255,255,255,.2)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--gold);color:var(--ink)}.go:hover{background:#ffd552}
+.dark{background:var(--ink);color:#fff}.dark:hover{background:#2b3b34}
+.pale{background:rgba(20,32,27,.1);color:var(--ink)}.pale:hover{background:rgba(20,32,27,.18)}
+input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#06241a}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--gold);flex:none}
+.num{font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* подготовка */
+#setup{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(16px,3vw) 110px}
+#setup h1{font-size:clamp(32px,4.6vw,52px)}
+#setup>p{color:var(--soft);margin:10px 0 26px;max-width:66ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.box{background:var(--felt2);border-radius:18px;padding:20px}
+.box h2{font-size:20px;margin-bottom:6px}
+.box>p{color:var(--soft);font-size:14px;margin-bottom:14px}
+.pl{display:grid;grid-template-columns:22px minmax(0,1fr) 44px 44px;gap:6px;align-items:center;margin-bottom:6px}
+.pl button{padding:0}
+.lv{display:grid;grid-template-columns:26px minmax(0,1fr) 84px 34px;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.lv b{font-weight:800}.lv input{text-align:center}
+.lv.brk{color:var(--gold)}
+.gm{padding:12px 0;border-bottom:1px solid var(--line)}
+.gm label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.gm label b{display:block}
+.gm label.row{align-items:center;gap:8px}
+.gm small,.hint{font-size:14px;color:var(--soft)}
+.gm .row{margin:10px 0 0 34px}
+.seg{display:inline-flex;border-radius:10px;overflow:hidden;background:#06241a}
+.seg button{border-radius:0;background:none;padding:8px 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.start{position:fixed;inset:auto 0 0;background:#06241a;padding:12px max(16px,3vw);display:flex;gap:16px;align-items:center;justify-content:space-between;z-index:2}
+.start .go{font-size:18px;padding:12px 26px;flex:none}
+.err{color:#ffb3a8;font-weight:700}
+
+/* игра */
+#game{min-height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(330px,390px);gap:14px;padding:14px}
+#table{position:relative;container-type:size;min-height:420px}
+#table svg{position:absolute;inset:0;width:100%;height:100%}
+#mid{position:absolute;inset:16% 17%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:min(1.2cqh,8px)}
+#lvl{font-weight:700;color:var(--soft);font-size:clamp(14px,2.2cqw,20px)}
+#clock{font:800 min(15cqw,27cqh)/1 var(--head);letter-spacing:-.03em}
+#clock.warn{color:var(--gold)}
+#blinds{font:800 min(8.5cqw,14cqh)/1.05 var(--head);color:#fff}
+#next{color:var(--soft);font-size:clamp(14px,2cqw,18px)}
+#msg{background:var(--gold);color:var(--ink);font-weight:700;border-radius:12px;padding:8px 14px;font-size:clamp(14px,1.9cqw,17px);max-width:100%}
+#msg button{margin:6px 4px 2px}
+.seat{position:absolute;transform:translate(-50%,-50%);background:var(--ivory);color:var(--ink);border-radius:99px;padding:7px 14px;font-weight:800;font-size:clamp(14px,1.9cqw,18px);display:flex;gap:7px;align-items:center;max-width:min(27cqw,190px);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.seat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat.out{background:#2a4338;color:#9fb8ac;box-shadow:none}
+.seat i{font:800 12px/28px Manrope,sans-serif;width:28px;height:28px;border-radius:50%;text-align:center;flex:none;background:var(--ink);color:#fff}
+.seat i.d{background:var(--red)}
+.seat.has{padding-block:4px;padding-right:5px}
+.nut{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;flex:none;background:radial-gradient(circle,var(--red) 0 56%,transparent 57%),repeating-conic-gradient(#fff 0 20deg,var(--red) 20deg 60deg);color:#fff;font:800 12px/1 Manrope,sans-serif;box-shadow:0 0 0 1px rgba(20,32,27,.35)}
+.nut:hover{background:radial-gradient(circle,#a5161c 0 56%,transparent 57%),repeating-conic-gradient(#fff 0 20deg,#a5161c 20deg 60deg)}
+.nut:disabled{opacity:1}
+.seat.d{outline:4px solid var(--gold)}
+#side{background:var(--ivory);color:var(--ink);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#side.on{background:var(--gold)}
+#side h2{font-size:clamp(26px,2.5vw,34px)}
+#side h3{font-size:16px;font-weight:600}
+#mt{font:800 58px/1 var(--head);letter-spacing:-.03em}
+#side ol{margin:0;padding-left:1.3em;display:grid;gap:7px}
+#side small{font-size:14px;color:#4d5b55}
+#side.on small{color:#3d3410}
+.who{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px}
+.who b{font:800 22px/1.2 var(--head);display:block}
+.who small{color:#c9d6cf!important}
+.bn{border-top:1px solid rgba(20,32,27,.16);padding-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.bn b{display:block}
+.cards{display:flex}
+.card{width:34px;height:46px;border-radius:6px;background:#fff;color:#14201b;font:800 15px/1.1 Manrope,sans-serif;display:grid;place-content:center;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.card+.card{margin-left:-8px;transform:rotate(7deg)}
+.card.r{color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bar .sp{flex:1}#bar button{padding:8px 13px;font-size:15px}
+#bar #play{min-width:122px}
+.two{display:flex;gap:8px}.two .dark{flex:1.5}.two .pale{flex:1}
+#awake{font-size:14px;color:var(--soft);flex-basis:100%}
+dialog{border:0;border-radius:20px;background:var(--ivory);color:var(--ink);padding:22px;width:min(640px,calc(100vw - 32px));max-height:86vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:24px;margin-bottom:12px}
+dialog h3{font-size:16px;margin:18px 0 6px}
+dialog p,dialog li{margin-bottom:7px}
+dialog input{background:#fff;border-color:#9aa8a1}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:center;padding:8px 6px;border-bottom:1px solid #d5d8d1;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:#4d5b55}
+th:first-child,td:first-child{text-align:left}
+tr.now td{background:var(--gold);font-weight:800}
+.end{margin-top:18px;justify-content:flex-end}
+@media(max-width:899px){#game{display:flex;flex-direction:column}#table{height:min(118vw,560px);flex:none}#side{overflow:visible}#side.on:not(.chips){order:-1}#mid{inset:14% 12%}#clock{font-size:min(15cqw,24cqh)}#blinds{font-size:min(10cqw,13cqh)}}
+@media(max-width:560px){#table{height:470px}#mid{inset:26% 21%}.seat{max-width:42cqw}#msg{padding:6px 10px}}
+@media(min-width:900px){#game{height:100%;min-height:560px}}
+@media(min-width:900px) and (max-height:800px){#side{padding:14px 18px;gap:9px}#side ol{gap:3px;line-height:1.35}.bn{padding-top:8px}.who{padding:8px 14px}#side small{line-height:1.3;display:inline-block}#side.on .bn small{font-size:13px}.card{height:40px}}
+@media(max-width:480px){.start .hint{font-size:13px}.start .go{font-size:16px;padding:12px 18px}}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <h1>Турнирные часы</h1>
+  <p>Задайте игроков, минуты и мини-игры. После старта часы сами ведут уровни, выбирают мини-игру и называют, кто в ней на баттоне.</p>
+  <div class="cols">
+    <section class="box">
+      <h2>Игроки</h2>
+      <p>По часовой стрелке, как сидите за столом.</p>
+      <div id="spl"></div>
+      <div class="row"><button data-a="addP">Добавить</button><button data-a="mixP">Перемешать места</button></div>
+      <h2 style="margin-top:26px">Сигналы</h2>
+      <div class="gm"><label><input type="checkbox" id="snd"><span><b>Звук</b><small>Новый уровень, минута до конца, мини-игра</small></span></label></div>
+      <div class="gm"><label><input type="checkbox" id="voice"><span><b>Голос</b><small>Читает блайнды, мини-игру и баттон вслух</small></span></label></div>
+    </section>
+    <section class="box">
+      <h2>Уровни</h2>
+      <p>Минуты можно менять у каждого уровня.</p>
+      <div class="row" style="margin-bottom:10px"><label class="row">Всем сразу <input id="all" class="num" type="number" min="1" max="120" inputmode="numeric" style="width:84px"></label><button data-a="defM">20 и 15, как на схеме</button></div>
+      <div id="slv"></div>
+    </section>
+    <section class="box">
+      <h2>Мини-игры</h2>
+      <p>Первые две действуют всю игру до хедз-апа. Остальные выпадают по таймеру.</p>
+      <div id="sgm"></div>
+      <div class="gm"><label class="row">Мини-игра каждые <input id="iv" class="num" type="number" min="1" max="120" inputmode="numeric" style="width:84px"> мин</label></div>
+      <div class="gm"><label><input type="checkbox" id="hu"><span><b>Без мини-игр в хедз-апе</b><small>Когда остались двое, играем обычный покер</small></span></label></div>
+    </section>
+  </div>
+  <div class="start"><span class="hint num" id="sum"></span><button class="go" data-a="start" id="startb">Начать игру</button></div>
+</main>
+
+<main id="game" hidden>
+  <div id="table">
+    <svg aria-hidden="true"></svg>
+    <div id="mid">
+      <div id="lvl"></div>
+      <div id="clock" class="num" role="timer"></div>
+      <div id="blinds" class="num"></div>
+      <div id="next" class="num"></div>
+      <div id="msg" role="status" hidden></div>
+    </div>
+    <div id="seats"></div>
+  </div>
+  <aside id="side"></aside>
+  <div id="bar">
+    <button class="go" id="play" data-a="play">Пауза</button>
+    <button data-a="prev" aria-label="Предыдущий уровень">← Уровень</button>
+    <button data-a="next" aria-label="Следующий уровень">Уровень →</button>
+    <button data-a="m1">−1 мин</button>
+    <button data-a="p1">+1 мин</button>
+    <span class="sp"></span>
+    <button data-a="undo" id="undo">Отменить</button>
+    <button data-a="dLv">Уровни</button>
+    <button data-a="dFair">Очередь</button>
+    <button data-a="dPl">Игроки</button>
+    <button data-a="dRules">Правила</button>
+    <button data-a="full">Весь экран</button>
+    <button data-a="dNew">Новая игра</button>
+    <claude-share></claude-share>
+    <span id="awake" hidden>Браузер не дал запретить сон. Отключите гашение экрана на этом устройстве.</span>
+  </div>
+</main>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const rnd=n=>{const a=new Uint32Array(1),lim=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+const nf=n=>n.toLocaleString('ru');
+
+const LV=[[1,2],[2,4],[3,6],[4,8],[6,12],[8,16],[12,24],[16,32],[20,40],[40,80],[75,150],[150,300],[300,600],[500,1000]];
+const NOTE={8:'Ребаи закрыты, фишки по 1 меняем на 5',9:'Ускоренный финал',10:'Фишки по 5 меняем на 25'};
+const rebuy=i=>i<5?'ребай 500':i<8?'ребай 500 или 1000':'ребаи закрыты';
+const defMin=()=>LV.map((_,i)=>i<9?20:15);
+const RANK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const SUIT={o:'разномастные',s:'одномастные',a:'любые'};
+
+const G={
+ s72:{n:'7-2',d:'Выиграл раздачу с 7-2 и показал: каждый отдаёт блайнды',
+  r:['Выиграли раздачу с 7-2 и показали карты: каждый живой игрок отдаёт оговорённое число больших блайндов.','Масть не важна. Вскрытие не обязательно: можно выиграть блефом и показать.','Действует до хедз-апа.']},
+ hand:{n:'Рука вечера',d:'То же самое, но рука выбрана на этот вечер',
+  r:['Перед игрой выбираем руку, например 3-2 разномастные.','Выиграли с ней, даже без вскрытия, и показали: каждый отдаёт оговорённое число больших блайндов.','Действует до хедз-апа.']},
+ bomb:{n:'Бум-пот',d:'Все ставят 1 ББ и сразу смотрят флоп',t:1,
+  r:['Все обязательно ставят по 1 ББ и смотрят флоп. Малого и большого блайндов в этой раздаче нет.','Первым на флопе говорит игрок слева от баттона. Дальше можно пасовать или доигрывать.']},
+ nut:{n:'NUT-кнопка',d:'Выиграл раздачу — избавился от фишки. Последний платит 3 ББ',t:1,
+  r:['Каждый получает фишку. Выиграли раздачу — сдали фишку. Обычный баттон ходит как всегда.','Кто остался с фишкой последним, перед следующей раздачей кладёт в банк 3 ББ.','Эти 3 ББ не считаются ставкой: чтобы войти, нужно заколлить 1 ББ или зарейзить.','Банк поделили: фишку сдают все, кто получил часть. Если делят двое последних, раздача не считается.']},
+ pine:{n:'Ананас',d:'Три карты, одну сбросить до первого действия',t:1,b:1,
+  r:['Каждому три карты. До первого действия на префлопе все сбрасывают по одной взакрытую.','Дальше обычный холдем.']},
+ flop:{n:'Флоп до ставок',d:'Сначала флоп, потом круг ставок как на префлопе',t:1,b:1,
+  r:['Раздаём карты и сразу открываем флоп.','Потом один круг ставок в порядке префлопа, большой блайнд говорит последним. За ним тёрн и ривер как обычно.']},
+ open:{n:'Одна карта открыта',d:'Одна карманная карта лежит лицом вверх',t:1,b:1,
+  r:['Первую карту раздаём каждому лицом вверх, вторую взакрытую. Выбирать, какую открыть, нельзя.','Дальше обычный холдем.']}
+};
+const TIMED=Object.keys(G).filter(k=>G[k].t), POS=TIMED.filter(k=>k!=='nut');
+
+/* хранение */
+const KEY='poker-clock-1';
+const CREW=['Серега','Никита','Вадим','Эльдар','Эльвин'],OLD='Вадим,Серёга,Игрок 3,Игрок 4,Игрок 5';
+let C={pl:[...CREW],min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,hu:true,snd:true,voice:false};
+let S=null,undo=[];
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({C,S,undo}))}catch{}};
+const load=d=>{if(d?.C)C={...C,...d.C,g:{...C.g,...d.C.g}};if(C.pl.join()===OLD)C.pl=[...CREW];S=d?.S||null;undo=d?.undo||[]};
+
+/* ядро */
+const live=()=>S.pl.filter(p=>!p.out);
+const byId=id=>S.pl.find(p=>p.id===id);
+const nm=id=>byId(id)?.n||'';
+const total=p=>POS.reduce((s,g)=>s+p.c[g],0);
+const seg=()=>S.seq[S.i];
+const lvlIdx=()=>seg().brk?S.seq[S.i-1].l:seg().l;
+const bbNow=()=>LV[lvlIdx()][1];
+const huOff=()=>S.cfg.hu&&live().length<3;
+const okGame=g=>g!=='nut'||live().length>2;
+const pool=()=>TIMED.filter(g=>S.cfg.g[g]&&okGame(g));
+const miniOn=()=>!S.mini&&!seg().brk&&live().length>1&&!huOff()&&pool().length>0;
+const log=x=>S.log.unshift({t:new Date().toTimeString().slice(0,5),x});
+const say=(t,ms=60000)=>{S.msg=t;S.msgLeft=ms};
+
+const after=(id,k)=>{const a=live(),i=a.findIndex(p=>p.id===id);return a[(i+k)%a.length].id};
+/* Баттон: кто реже был в этой игре; при равенстве — реже во всех; затем по часовой от прошлого */
+const pick=g=>{
+  const N=S.pl.length,key=p=>[p.c[g]+p.k[g],total(p)+p.kt,(S.pl.indexOf(p)-S.last-1+2*N)%N];
+  return live().sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]})[0].id};
+/* Новичок и вернувшийся встают вровень с теми, кто реже всех был на баттоне */
+const level=p=>{
+  const o=live().filter(x=>x!==p);if(!o.length)return;
+  for(const g of POS)p.k[g]=Math.max(p.k[g],Math.min(...o.map(x=>x.c[g]+x.k[g]))-p.c[g]);
+  p.kt=Math.max(p.kt,Math.min(...o.map(x=>total(x)+x.kt))-total(p))};
+const fill=()=>{
+  if(S.bag.some(okGame))return;
+  const b=shuffle(TIMED.filter(g=>S.cfg.g[g]&&!S.bag.includes(g)));
+  if(b.length>1&&b[0]===S.lastG)b.push(b.shift());
+  S.bag.push(...b)};
+const drawMini=()=>{
+  let g,btn;const h=S.held;S.held=null;
+  if(h&&okGame(h.g)){g=h.g;if(h.btn!=null&&byId(h.btn)&&!byId(h.btn).out)btn=h.btn}
+  else{fill();g=S.bag.find(okGame);S.bag.splice(S.bag.indexOf(g),1)}
+  S.lastG=g;fill();
+  const [sb,bb]=LV[lvlIdx()];
+  S.mini={g,sb,bb};
+  if(g==='nut')S.mini.has=live().map(p=>p.id);else S.mini.btn=btn??pick(g);
+  S.mleft=S.cfg.iv*60000;
+  signal(3,g==='nut'?'Мини-игра: нат-кнопка. Раздайте каждому по фишке':`Доиграйте раздачу. Следующая: ${G[g].n}. Баттон: ${nm(S.mini.btn)}`)};
+const enter=(quiet)=>{
+  const s=seg();S.left=s.m*60000;S.warned=false;
+  if(s.brk){say('Ребаи закрыты. Меняем фишки по 1 на 5',s.m*60000);if(!quiet)signal(2,`Перерыв ${s.m} минут`)}
+  else{const [a,b]=LV[s.l];say(`Блайнды ${nf(a)} / ${nf(b)} со следующей раздачи${NOTE[s.l]?'. '+NOTE[s.l]:''}`,NOTE[s.l]?180000:60000);if(!quiet)signal(2,`Новый уровень. Блайнды ${a}, ${b}`)}};
+/* двигает время на dt; возвращает true, если что-то случилось */
+const advance=dt=>{
+  let ch=false;
+  while(dt>0){
+    const last=S.i===S.seq.length-1&&S.left<=0,m=miniOn();
+    if(last&&!m)break;
+    let st=dt;if(!last)st=Math.min(st,S.left);if(m)st=Math.min(st,S.mleft);
+    dt-=st;if(!last)S.left-=st;if(m)S.mleft-=st;
+    if(S.msg){S.msgLeft-=st;if(S.msgLeft<=0){S.msg='';ch=true}}
+    if(m&&S.mleft<=0){drawMini();ch=true}
+    if(!last&&S.left<=0){ch=true;if(S.i<S.seq.length-1){S.i++;enter()}else{S.left=0;say('Последний уровень: блайнды больше не растут',1e9)}}
+  }
+  if(!S.warned&&S.left>0&&S.left<=60000&&seg().m>1){S.warned=true;signal(1,'Минута до конца')}
+  return ch};
+const snap=()=>{const {pl,bag,log,mini,held,last,lastG,mleft}=S;undo.push(JSON.stringify({pl,bag,log,mini,held,last,lastG,mleft}));if(undo.length>20)undo.shift()};
+const doUndo=()=>{const u=undo.pop();if(!u)return;const d=JSON.parse(u);if(d.mini||!S.mini)delete d.mleft;Object.assign(S,d)};
+const fixMini=()=>{
+  const m=S.mini,n=live().length;
+  if(n===1){S.mini=null;S.run=false;say(`Победа: ${live()[0].n}`,1e9);log(`Победа: ${live()[0].n}`);return}
+  if(!m)return;
+  if(m.g==='nut'){m.has=m.has.filter(id=>!byId(id).out);if(n<3||!m.has.length){S.mini=null;log('NUT-кнопка прервана: игроков меньше трёх')}else if(m.has.length===1&&!m.pay)m.pay=3*bbNow()}
+  else if(byId(m.btn).out)m.btn=pick(m.g)};
+const begin=()=>{
+  const names=C.pl.map((n,i)=>n.trim()||`Игрок ${i+1}`),seq=[];
+  LV.forEach((_,l)=>{seq.push({l,m:C.min[l]});if(l===7&&C.brk>0)seq.push({brk:1,m:C.brk})});
+  S={cfg:JSON.parse(JSON.stringify(C)),seq,i:0,left:0,mleft:C.iv*60000,run:true,at:Date.now(),nid:names.length,
+    pl:names.map((n,id)=>newP(id,n)),bag:[],log:[],mini:null,held:null,last:rnd(names.length),lastG:null,msg:'',msgLeft:0};
+  undo=[];fill();enter(true);
+  const f=names[rnd(names.length)];
+  say(`Жребий: первый обычный баттон — ${f}`,180000);log(`Старт. Первый обычный баттон по жребию: ${f}`);
+  signal(1,`Поехали. Первый баттон: ${f}`)};
+const newP=(id,n)=>({id,n,out:false,c:Object.fromEntries(POS.map(g=>[g,0])),k:Object.fromEntries(POS.map(g=>[g,0])),kt:0});
+
+/* звук и сон экрана */
+let ac=null,lock=null;
+const wake=async()=>{
+  try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
+  if(lock&&!lock.released)return;
+  try{lock=await navigator.wakeLock.request('screen');$('awake').hidden=true}catch{if(document.visibilityState==='visible')$('awake').hidden=false}};
+let mute=false;
+const signal=(n,text)=>{
+  if(mute)return;
+  if(S.cfg.snd&&ac)try{for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.28;o.frequency.value=n===3?[660,880,1100][k]:n===2?[880,660][k]:740;o.type='triangle';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.26);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.27)}}catch{}
+  if(S.cfg.voice)try{const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),n*280)}catch{}};
+
+/* подготовка: отрисовка */
+const cards=(a,b,s)=>`<span class="cards" aria-hidden="true"><span class="card">${a}<br>♠</span><span class="card${s==='s'?'':' r'}">${b}<br>${s==='s'?'♠':'♥'}</span></span>`;
+const handName=h=>h[0]===h[1]?`${h[0]}-${h[1]}`:`${h[0]}-${h[1]} ${SUIT[h[2]]}`;
+const segm=(a,v,o)=>`<span class="seg">${o.map(([k,t])=>`<button data-a="${a}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${t}</button>`).join('')}</span>`;
+const bbs=[[1,'1 ББ'],[2,'2 ББ'],[3,'3 ББ']];
+const sel=(id,v)=>`<select id="${id}" aria-label="Карта">${[...RANK].reverse().map(r=>`<option${r===v?' selected':''}>${r}</option>`).join('')}</select>`;
+const problem=()=>{
+  if(C.pl.length<2)return 'Нужно хотя бы два игрока';
+  if([...C.min,C.iv].some(m=>!(m>=1&&m<=120))||!(C.brk>=0&&C.brk<=120))return 'Минуты: от 1 до 120';
+  if(C.g.s72&&C.g.hand&&[...C.hand.slice(0,2)].sort().join()==='2,7')return 'Рука вечера совпала с 7-2, выберите другую';
+  return ''};
+const sums=()=>{
+  const e=problem(),m=C.min.reduce((a,b)=>a+b,0),t=TIMED.filter(g=>C.g[g]).length;
+  $('startb').disabled=!!e;$('sum').className='hint num'+(e?' err':'');
+  const h=x=>`${Math.floor(x/60)} ч ${x%60} мин`;
+  $('sum').textContent=e||`Все 14 уровней: ${h(m+C.brk)}. К концу 11-го: ${h(C.min.slice(0,11).reduce((a,b)=>a+b,0)+C.brk)}.${t?` Мини-игра каждые ${C.iv} мин.`:''}`};
+const setup=()=>{
+  $('spl').innerHTML=C.pl.map((n,i)=>`<div class="pl"><b>${i+1}</b><input id="p${i}" data-p="${i}" maxlength="16" value="${esc(n)}" aria-label="Игрок ${i+1}"><button data-a="upP" data-v="${i}" aria-label="Поднять"${i?'':' disabled'}>↑</button><button data-a="delP" data-v="${i}" aria-label="Убрать"${C.pl.length>2?'':' disabled'}>×</button></div>`).join('');
+  document.querySelector('[data-a=addP]').disabled=C.pl.length>8;
+  $('slv').innerHTML=LV.map(([a,b],i)=>`<div class="lv num"><span>${i+1}</span><b>${a} / ${b}</b><input id="m${i}" data-m="${i}" type="number" min="1" max="120" inputmode="numeric" value="${C.min[i]}" aria-label="Минуты, уровень ${i+1}"><span>мин</span></div>`+(i===7?`<div class="lv brk num"><span></span><b>Перерыв</b><input id="brk" type="number" min="0" max="120" inputmode="numeric" value="${C.brk}" aria-label="Минуты перерыва"><span>мин</span></div>`:'')).join('');
+  $('sgm').innerHTML=Object.entries(G).map(([k,g])=>`<div class="gm"><label><input type="checkbox" id="g-${k}" data-g="${k}"${C.g[k]?' checked':''}><span><b>${g.n}</b><small>${g.d}</small></span></label>${
+    k==='s72'&&C.g.s72?`<div class="row">${segm('b72',C.b72,bbs)}</div>`:''}${
+    k==='hand'&&C.g.hand?`<div class="row">${segm('bh',C.bh,bbs)}</div><div class="row">${cards(...C.hand)}${sel('h0',C.hand[0])}${sel('h1',C.hand[1])}<button data-a="rh">Случайная</button></div>${C.hand[0]!==C.hand[1]?`<div class="row">${segm('hs',C.hand[2],Object.entries(SUIT))}</div>`:''}`:''}</div>`).join('');
+  for(const k of['snd','voice','hu'])$(k).checked=C[k];
+  $('iv').value=C.iv;sums()};
+
+/* игра: отрисовка */
+let paths=null;
+const drawTable=()=>{
+  const b=$('table'),W=b.clientWidth,H=b.clientHeight;if(!W||!H)return;
+  const mx=Math.min(74,W*.15),my=34,r=(d,x)=>`x="${mx+d}" y="${my+d}" width="${W-2*mx-2*d}" height="${H-2*my-2*d}" rx="${Math.min(W-2*mx,H-2*my)/2-d}" ${x}`;
+  b.querySelector('svg').innerHTML=`<defs><radialGradient id="fg" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#16704f"/><stop offset="1" stop-color="#0b4632"/></radialGradient></defs>
+  <rect ${r(-6,'fill="rgba(0,0,0,.35)" transform="translate(0 12)"')}/><rect id="rim" ${r(0,'fill="url(#fg)" stroke="#3b2417" stroke-width="26"')}/><rect ${r(-9,'fill="none" stroke="#6b4630" stroke-width="3"')}/>
+  <rect ${r(32,'fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"')}/><rect id="prog" ${r(32,'fill="none" stroke="#f2c230" stroke-width="7" stroke-linecap="round" pathLength="1000"')}/>`;
+  paths=$('rim');if(S)seats()};
+/* на телефоне имена стоят по углам, чтобы не закрывать таймер; порядок тот же, по часовой */
+const ROWS=[[],[.06],[.06,.94],[.06,.18,.94],[.06,.18,.82,.94],[.05,.145,.24,.85,.95]];
+const spot=(i,N)=>{
+  const b=$('table'),W=b.clientWidth,H=b.clientHeight,R=Math.ceil(N/2);
+  if(W<=560)return i<R?{x:W*.77,y:H*ROWS[R][i]}:{x:W*.23,y:H*ROWS[N-R][N-1-i]};
+  return paths.getPointAtLength(paths.getTotalLength()*(i+.5)/N)};
+const seats=()=>{
+  if(!paths)return;const N=S.pl.length,m=S.mini;
+  let sb,bb;if(m&&G[m.g].b){const two=live().length===2;sb=two?m.btn:after(m.btn,1);bb=after(m.btn,two?1:2)}
+  $('seats').innerHTML=S.pl.map((p,i)=>{const q=spot(i,N),d=m&&m.btn===p.id,has=m?.has?.includes(p.id);
+    return `<div class="seat${p.out?' out':''}${d?' d':''}${has?' has':''}" style="left:${q.x}px;top:${q.y}px"><span>${esc(p.n)}</span>${d?'<i class="d" title="Баттон">D</i>':''}${sb===p.id&&!d?'<i title="Малый блайнд">МБ</i>':''}${bb===p.id?'<i title="Большой блайнд">ББ</i>':''}${has?`<button class="nut" data-a="nut" data-v="${p.id}" aria-label="${esc(p.n)}: сдать фишку NUT"${m.pay?' disabled':''}>NUT</button>`:''}</div>`}).join('')};
+const steps=m=>{
+  const n=live().length,B=b=>`<b>${nf(b)}</b>`,P=id=>`<b>${esc(nm(id))}</b>`,two=n===2;
+  if(m.g==='bomb')return [`Все ${n} ставят по ${B(m.bb)}. В банке ${B(n*m.bb)}`,'Блайндов и ставок до флопа нет, сразу открываем флоп',`Первым говорит ${P(after(m.btn,1))}, последним ${P(m.btn)}`];
+  const sb=two?m.btn:after(m.btn,1),bb=after(m.btn,two?1:2),utg=after(m.btn,two?0:3),bl=`Малый блайнд ${B(m.sb)} ставит ${P(sb)}, большой ${B(m.bb)} — ${P(bb)}`;
+  if(m.g==='pine')return [bl,'Каждому три карты, одну сбросить взакрытую до первого действия',`Дальше обычный холдем, первым говорит ${P(utg)}`];
+  if(m.g==='flop')return [bl,'Раздаём карты и сразу открываем флоп',`Один круг ставок как на префлопе: первым ${P(utg)}, последним ${P(bb)}`,'Потом тёрн и ривер как обычно'];
+  return [bl,'Первую карту каждому лицом вверх, вторую взакрытую',`Дальше обычный холдем, первым говорит ${P(utg)}`]};
+const side=()=>{
+  const m=S.mini,el=$('side');el.className=m?m.g==='nut'?'on chips':'on':'';let h='';
+  if(m&&m.g==='nut'){
+    h=`<h2>NUT-кнопка</h2>`;
+    if(m.pay)h+=`<div class="who"><small>Последний с фишкой</small><b>${esc(nm(m.has[0]))}</b></div><ol><li>Перед раздачей кладёт в банк 3 ББ: <b>${nf(m.pay)}</b></li><li>Это не ставка. Чтобы войти, нужно заколлить 1 ББ или зарейзить</li></ol><button class="dark" data-a="done">Раздачу сыграли</button>`;
+    else h+=`<p>Играем обычные раздачи. Кто выиграл, сдаёт фишку: нажмите на NUT у его имени на столе.</p><div class="who"><small>Осталось фишек</small><b>${m.has.length} из ${live().length}</b></div><small>Последний с фишкой положит в банк 3 ББ. Обычный баттон ходит как всегда. Нажали не туда — «Отменить».</small>`;
+    h+=`<button class="pale" data-a="hold">Отложить на следующий раз</button>`;
+  }else if(m){
+    const p=byId(m.btn);
+    h=`<div><small>Доигрываем раздачу, следующая:</small><h2>${G[m.g].n}</h2></div>
+    <div class="who"><small>Баттон этой раздачи</small><b>${esc(p.n)}</b><small>До неё баттонов в этой игре: ${p.c[m.g]}, во всех мини-играх: ${total(p)}</small></div>
+    <ol>${steps(m).map(s=>`<li>${s}</li>`).join('')}</ol>
+    <small>Обычный баттон не двигаем: после мини-игры продолжаем с того же места.</small>
+    <div class="two"><button class="dark" data-a="done">Сыграли</button><button class="pale" data-a="hold">Отложить</button></div>`;
+  }else if(miniOn()||(seg().brk&&!huOff()&&pool().length)){
+    const left=S.held?[S.held.g]:S.bag.filter(okGame);
+    h=`<div><h3>До мини-игры</h3><div id="mt" class="num"></div></div><small>${S.held?`Отложена, выпадет первой: ${G[S.held.g].n}`:`Ещё не выпали: ${[...left].sort((a,b)=>TIMED.indexOf(a)-TIMED.indexOf(b)).map(g=>G[g].n).join(', ')}`}</small>${seg().brk?'<small>В перерыве отсчёт стоит.</small>':`<button class="dark" data-a="now">Сыграть сейчас</button>`}`;
+  }else h=`<div><h3>${live().length<2?'Игра окончена':live().length<3?'Хедз-ап, играем обычный покер':'Мини-игры по таймеру выключены'}</h3></div>`;
+  if(live().length>2)for(const [k,b,c] of [['s72',S.cfg.b72,['7','2','a']],['hand',S.cfg.bh,S.cfg.hand]])if(S.cfg.g[k])
+    h+=`<div class="bn">${cards(...c)}<div><b>${k==='s72'?'7-2':'Рука вечера'}</b><small>${k==='hand'?handName(c)+'. ':''}Каждый платит ${b}&nbsp;ББ&nbsp;=&nbsp;${nf(b*bbNow())}</small></div><button class="pale" data-a="bn" data-v="${k}">Сыграла</button></div>`;
+  el.innerHTML=h};
+const clock=()=>{
+  const s=seg();$('clock').textContent=fmt(S.left);$('clock').classList.toggle('warn',S.left<=60000);
+  $('prog')?.setAttribute('stroke-dasharray',`${Math.min(1000,1000*S.left/(s.m*60000))} 1001`);
+  const t=$('mt');if(t)t.textContent=fmt(S.mleft);
+  document.title=S.run?`${fmt(S.left)} Турнирные часы`:'Турнирные часы'};
+const render=()=>{
+  $('setup').hidden=!!S;$('game').hidden=!S;
+  if(!S){document.title='Турнирные часы';return setup()}
+  const s=seg(),l=lvlIdx(),n=S.i+1<S.seq.length?S.seq[S.i+1]:null;
+  $('lvl').textContent=(s.brk?`После уровня ${l+1}`:`Уровень ${l+1} из 14`)+(S.run?'':', пауза');
+  $('blinds').textContent=s.brk?'Перерыв':LV[l].map(nf).join(' / ');
+  $('next').textContent=(n?n.brk?'Дальше перерыв':`Дальше ${LV[n.l].map(nf).join(' / ')}`:'Последний уровень')+' · '+(s.brk?'ребаи закрыты':rebuy(l));
+  const g=S.gap?Math.round(S.gap/60000):0;
+  $('msg').hidden=!S.msg&&!S.gap;
+  $('msg').innerHTML=S.gap?`Страница спала ${g} мин. Что делать с этим временем?<br><button class="dark" data-a="gapYes">Учесть</button><button class="dark" data-a="gapNo">Продолжить с места остановки</button>`:esc(S.msg);
+  $('play').textContent=S.run?'Пауза':'Продолжить';$('undo').disabled=!undo.length;
+  if(!paths)drawTable();seats();side();clock()};
+
+/* окна */
+const dlg=$('dlg');let dNow=null;
+const close='<div class="row end"><button class="dark" data-a="close">Закрыть</button></div>';
+const D={
+  dLv:()=>`<h2>Уровни</h2><table><tr><th>Уровень</th><th>Блайнды</th><th>Мин</th><th>Ребай</th></tr>${S.seq.map((s,i)=>`<tr class="${i===S.i?'now':''}">${s.brk?`<td>Перерыв</td><td>1 → 5</td><td>${s.m}</td><td>закрыт</td>`:`<td>${s.l+1}</td><td>${LV[s.l].map(nf).join(' / ')}</td><td>${s.m}</td><td>${s.l<5?'500':s.l<8?'500 / 1000':'нет'}</td>`}</tr>`).join('')}</table>${close}`,
+  dFair:()=>`<h2>Кто был на баттоне в мини-играх</h2><div class="scroll"><table><tr><th>Игрок</th>${POS.filter(g=>S.cfg.g[g]).map(g=>`<th>${G[g].n}</th>`).join('')}<th>Всего</th></tr>${S.pl.map(p=>`<tr><td>${esc(p.n)}${p.out?' (вылет)':''}</td>${POS.filter(g=>S.cfg.g[g]).map(g=>`<td>${p.c[g]||'—'}</td>`).join('')}<td><b>${total(p)}</b></td></tr>`).join('')}</table></div>
+    <p style="margin-top:12px">Баттон получает тот, кто реже всех был на нём в этой игре. При равенстве — кто реже был во всех мини-играх, затем следующий по часовой.</p><h3>Журнал</h3>${S.log.map(e=>`<p class="num">${e.t} ${esc(e.x)}</p>`).join('')}${close}`,
+  dPl:()=>`<h2>Игроки и настройки</h2><p>Отмечайте только окончательный вылет. После ребая игрок остаётся в игре.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}</b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
+    ${S.pl.length<9?`<h3>Посадить нового игрока</h3><div class="row"><input id="newn" maxlength="16" placeholder="Имя" aria-label="Имя"><label class="row">после <select id="newa" style="background:#fff">${S.pl.map((p,i)=>`<option value="${i}"${i===S.pl.length-1?' selected':''}>${esc(p.n)}</option>`).join('')}</select></label><button class="dark" data-a="join">Посадить</button></div>`:''}
+    <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label><label class="row"><input type="checkbox" id="voice2"${S.cfg.voice?' checked':''}> Голос</label></div>${close}`,
+  dRules:()=>`<h2>Правила</h2><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
+  dNew:()=>`<h2>Начать новую игру?</h2><p>Уровни, время, блайнды, очередь мини-игр и журнал этой игры сотрутся. Имена и настройки останутся, их можно будет поменять.</p><div class="row end"><button class="pale" data-a="close">Играем дальше</button><button class="dark" data-a="wipe">Новая игра</button></div>`,
+  bn:k=>`<h2>${k==='s72'?'7-2':'Рука вечера'}: кто выиграл?</h2><p>Карты нужно показать.</p><div class="tiles">${live().map(p=>`<button class="dark" data-a="bnw" data-k="${k}" data-v="${p.id}">${esc(p.n)}</button>`).join('')}</div>${close}`,
+  paid:t=>`<h2>${t}</h2><p>Если фишек не хватает, игрок отдаёт всё, что есть.</p>${close}`
+};
+const show=(k,v)=>{dNow=[k,v];dlg.innerHTML=D[k](v);if(!dlg.open)dlg.showModal()};
+
+/* действия */
+const A={
+  addP(){C.pl.push(`Игрок ${C.pl.length+1}`)},delP(v){C.pl.splice(v,1)},upP(v){[C.pl[v-1],C.pl[v]]=[C.pl[v],C.pl[v-1]]},mixP(){C.pl=shuffle(C.pl)},
+  defM(){C.min=defMin();C.brk=10;$('all').value=''},b72(v){C.b72=+v},bh(v){C.bh=+v},hs(v){C.hand[2]=v},
+  rh(){do C.hand=[RANK[rnd(13)],RANK[rnd(13)],C.hand[2]];while([...C.hand.slice(0,2)].sort().join()==='2,7');if(RANK.indexOf(C.hand[0])<RANK.indexOf(C.hand[1]))C.hand=[C.hand[1],C.hand[0],C.hand[2]]},
+  start(){if(!problem())begin()},
+  play(){if(S.gap)S.gap=0;S.run=!S.run;S.at=Date.now()},
+  prev(){if(S.i){S.i--;enter(true)}else S.left=seg().m*60000},next(){if(S.i<S.seq.length-1){S.i++;enter(true)}},
+  m1(){S.left=Math.max(1000,S.left-60000)},p1(){S.left+=60000;if(S.left>60000)S.warned=false},
+  undo(){doUndo()},now(){if(miniOn()){snap();drawMini()}},
+  nut(v){snap();const m=S.mini;m.has=m.has.filter(id=>id!==+v);if(m.has.length===1)m.pay=3*bbNow()},
+  done(){snap();const m=S.mini;if(m.g==='nut')log(`NUT-кнопка: последним остался с фишкой ${nm(m.has[0])}, ${nf(m.pay)} в банк`);else{const p=byId(m.btn);p.c[m.g]++;S.last=S.pl.indexOf(p);log(`${G[m.g].n}: баттон ${p.n}`)}S.mini=null;S.mleft=S.cfg.iv*60000},
+  hold(){snap();const m=S.mini;S.held={g:m.g,btn:m.btn};log(`${G[m.g].n}: отложили`);S.mini=null;S.mleft=S.cfg.iv*60000},
+  bn(v){show('bn',v);return 1},
+  bnw(v,e){snap();const k=e.dataset.k,b=(k==='s72'?S.cfg.b72:S.cfg.bh)*bbNow(),n=live().length-1,p=nm(+v);log(`${k==='s72'?'7-2':'Рука вечера'}: ${p} получает ${nf(b*n)}`);show('paid',`Каждый отдаёт ${nf(b)}. ${esc(p)} получает ${nf(b*n)}`)},
+  out(v){snap();const p=byId(+v);p.out=!p.out;log(`${p.n}: ${p.out?'вылет':'снова в игре'}`);if(!p.out){level(p);if(S.msg.startsWith('Победа'))S.msg=''}fixMini();show('dPl')},
+  join(){const n=$('newn').value.trim();if(!n){$('newn').focus();return 1}snap();const at=+$('newa').value+1,p=newP(S.nid++,n);S.pl.splice(at,0,p);if(S.last>=at)S.last++;level(p);log(`${n}: сел за стол`);show('dPl')},
+  gapYes(){const g=S.gap;S.gap=0;S.run=true;S.at=Date.now();mute=true;advance(g);mute=false},gapNo(){S.gap=0;S.run=true;S.at=Date.now()},
+  full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{});return 1},
+  close(){dlg.close();return 1},wipe(){S=null;undo=[];dlg.close();scrollTo(0,0)}
+};
+for(const k of['dLv','dFair','dPl','dRules','dNew'])A[k]=()=>{show(k);return 1};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b){if(e.target===dlg)dlg.close();return}
+  if(S||b.dataset.a==='start')wake();
+  if(S)catchUp();
+  if(A[b.dataset.a](b.dataset.v,b)!==1){store();render()}});
+const minutes=(e,lo)=>{const v=Math.round(+e.value);return e.value!==''&&v>=lo&&v<=120?v:NaN};
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.p)C.pl[d.p]=t.value;else if(d.m)C.min[d.m]=minutes(t,1);
+  else if(t.id==='brk')C.brk=minutes(t,0);else if(t.id==='iv')C.iv=minutes(t,1);
+  else if(t.id==='all'){const v=minutes(t,1);if(v){C.min=C.min.map(()=>v);C.min.forEach((m,i)=>$('m'+i).value=m)}}
+  else return;
+  sums();if(!problem())store()});
+document.addEventListener('change',e=>{
+  const t=e.target,id=t.id;
+  if(t.dataset.g){C.g[t.dataset.g]=t.checked;setup()}
+  else if(id==='h0'||id==='h1'){C.hand[+id[1]]=t.value;setup()}
+  else if(['snd','voice','hu'].includes(id))C[id]=t.checked;
+  else if(id==='snd2'||id==='voice2')S.cfg[id.slice(0,-1)]=C[id.slice(0,-1)]=t.checked;
+  else if(id==='iv2'){const v=minutes(t,1);if(v){S.cfg.iv=C.iv=v;S.mleft=Math.min(S.mleft,v*60000);clock()}else t.value=S.cfg.iv}
+  else return;
+  store()});
+document.addEventListener('keydown',e=>{
+  if(!S||dlg.open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select'))return;
+  const a={' ':'play','ArrowLeft':'prev','ArrowRight':'next'}[e.key];
+  if(!a||(a==='play'&&e.target.closest('button')))return;
+  e.preventDefault();catchUp();A[a]();store();render()});
+
+/* ход времени: сон дольше 2,5 минут не проглатываем молча, а спрашиваем */
+const catchUp=()=>{
+  if(!S?.run)return false;
+  const now=Date.now(),dt=now-S.at;S.at=now;
+  if(dt>150000){S.run=false;S.gap=dt;return true}
+  return dt>0&&advance(dt)};
+let saved=0;
+const tick=()=>{if(!S)return;const ch=catchUp();if(ch){store();render()}else if(S.run)clock();if(S.run&&Date.now()-saved>2000){saved=Date.now();store()}};
+new ResizeObserver(drawTable).observe($('table'));
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){load(JSON.parse(e.newValue));render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S){tick();wake()}});
+const boot=d=>{try{load(d?.C?d:JSON.parse(localStorage.getItem(KEY)))}catch{}render();tick();setInterval(tick,200)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({C,S,undo}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
