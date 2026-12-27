@@ -36,7 +36,11 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--gold
 .box{background:var(--felt2);border-radius:18px;padding:20px}
 .box h2{font-size:20px;margin-bottom:6px}
 .box>p{color:var(--soft);font-size:14px;margin-bottom:14px}
-#seatbox{margin-bottom:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+#stacks{display:block;width:100%;height:auto;margin:6px 0 4px}
+#chips td,#chips th{border-color:var(--line);padding:9px 4px}#chips th{color:var(--soft)}#chips td{font-weight:800}#chips td:first-child{font-weight:700}
+#chips .row{margin-top:14px;justify-content:space-between}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:4px}
 #stable{position:relative;container-type:size;height:clamp(380px,46vh,470px);margin-top:6px}
 #stable svg{position:absolute;inset:0;width:100%;height:100%}
 #smid{position:absolute;inset:30% 24%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
@@ -66,8 +70,8 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--gold
 #game{min-height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(330px,390px);gap:14px;padding:14px}
 #table{position:relative;container-type:size;min-height:420px}
 #table svg{position:absolute;inset:0;width:100%;height:100%}
-#mid{position:absolute;inset:16% 17%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:min(1.2cqh,8px)}
-#mid{--pw:64}
+#mid{position:absolute;inset:16% 20%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:min(1.2cqh,8px)}
+#mid{--pw:59}
 .plate{width:100%;background:#0b0e0d;border-radius:20px;padding:8px;display:grid;gap:8px;outline:2px solid rgba(255,255,255,.6);outline-offset:3px;margin-bottom:8px}
 #lvl{font-weight:800;color:#fff;font-size:clamp(14px,2.1cqw,22px);padding-top:2px}
 #clock{background:#fff;color:#0b0e0d;border-radius:13px;padding:.1em 0 .13em;font:800 min(calc(var(--pw)*.205cqw),23cqh)/1 var(--head);letter-spacing:-.03em}
@@ -84,7 +88,14 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--gold
 .seat.out{background:#2a4338;color:#9fb8ac;box-shadow:none}
 .seat i{font:800 12px/28px Manrope,sans-serif;width:28px;height:28px;border-radius:50%;text-align:center;flex:none;background:var(--ink);color:#fff}
 .seat i.d{background:var(--red)}
-.seat.has{padding-block:4px;padding-right:5px}
+.seat:has(.nm){padding:4px 5px;gap:5px;max-width:none}
+.nm{min-height:40px;padding:4px 4px 4px 11px;background:none;border-radius:99px;font-weight:800;color:inherit;max-width:min(17cqw,130px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm:hover{background:rgba(20,32,27,.12)}
+.seat.out .nm{text-decoration:line-through}
+.nm:last-child{padding-right:11px}
+.rb{min-height:0;height:38px;padding:0 9px;border-radius:99px;background:#8e2a2f;color:#fff;display:flex;align-items:center;gap:5px;font:800 17px/1 Manrope,sans-serif;flex:none}
+.rb:hover{background:#a93339}.rb:disabled{opacity:1}
+.rb svg{position:static!important;width:18px!important;height:18px!important;color:#ff8f8f}
 .nut{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;flex:none;background:radial-gradient(circle,var(--red) 0 56%,transparent 57%),repeating-conic-gradient(#fff 0 20deg,var(--red) 20deg 60deg);color:#fff;font:800 12px/1 Manrope,sans-serif;box-shadow:0 0 0 1px rgba(20,32,27,.35)}
 .nut:hover{background:radial-gradient(circle,#a5161c 0 56%,transparent 57%),repeating-conic-gradient(#fff 0 20deg,#a5161c 20deg 60deg)}
 .nut:disabled{opacity:1}
@@ -129,6 +140,9 @@ tr.now td{background:var(--gold);font-weight:800}
 @media(max-width:560px){#table{height:620px}#mid{inset:26% 7%;--pw:86}.gm .row{margin-left:0}.seg button{padding:8px 9px;font-size:13px}.seat{max-width:42cqw}.nut{width:40px;height:40px;font-size:11px}#msg{padding:6px 10px}#stable{height:560px}}
 @media(min-width:900px){#game{height:100%;min-height:560px}}
 @media(min-width:900px) and (max-height:800px){#side{padding:14px 18px;gap:9px}#side ol{gap:3px;line-height:1.35}.bn{padding-top:8px}.who{padding:8px 14px}#side small{line-height:1.3;display:inline-block}#side.on .bn small{font-size:13px}.card{height:40px}}
+@media(min-width:561px) and (max-width:768px){#table{height:620px}#mid{inset:26% 15%;--pw:70}#stable{height:560px}}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.seat .nm{max-width:26cqw;padding-left:9px}.rb{padding:0 7px;height:36px;gap:3px;font-size:16px}.rb svg{width:16px!important}.seat:has(.nm){padding:3px 4px;gap:3px}}
 @media(max-width:480px){.start .hint{font-size:13px}.start .go{font-size:16px;padding:12px 18px}}
 </style>
 </head>
@@ -137,10 +151,13 @@ tr.now td{background:var(--gold);font-weight:800}
 <main id="setup">
   <h1>Турнирные часы</h1>
   <p>Задайте игроков, минуты и мини-игры. После старта часы сами ведут уровни, выбирают мини-игру и называют, кто в ней на баттоне.</p>
+  <div class="top">
   <section class="box" id="seatbox">
     <div class="row" style="justify-content:space-between"><h2>Кто где сидит</h2><button data-a="mixP">Перемешать места</button></div>
     <div id="stable"><svg aria-hidden="true"></svg><div id="smid"></div><div id="sseats"></div></div>
   </section>
+  <section class="box" id="chips"></section>
+  </div>
   <div class="cols">
     <section class="box">
       <h2>Сигналы</h2>
@@ -211,6 +228,8 @@ const LV=[[1,2],[2,4],[3,6],[4,8],[6,12],[8,16],[12,24],[16,32],[20,40],[40,80],
 const NOTE={8:'Ребаи закрыты, фишки по 1 меняем на 5',9:'Ускоренный финал',10:'Фишки по 5 меняем на 25'};
 const rebuy=i=>i<5?'ребай 500':i<8?'ребай 500 или 1000':'ребаи закрыты';
 const defMin=()=>LV.map((_,i)=>i<9?20:15);
+const CHIP=[[1,'#f1efe8','#c9c5b8',10,100],[5,'#f2c230','#c99a12',8,100],[25,'#f4a7b9','#d07d93',6,50],[100,'#2f74d8','#1d4f9c',3,25],[500,'#7b3fb6','#55287f',0,25]];
+const GIVE=CHIP.filter(c=>c[3]).map(c=>`${c[3]} × ${c[0]}`).join(', ');
 const RANK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const SUIT={o:'разномастные',s:'одномастные',a:'любые'};
 
@@ -237,10 +256,10 @@ const KEY='poker-clock-1';
 const CREW=['Серега','Никита','Вадим','Эльдар','Эльвин'],OLD='Вадим,Серёга,Игрок 3,Игрок 4,Игрок 5';
 const SEATS=10,spread=a=>{const t=Array(SEATS).fill(null);a.forEach((n,i)=>t[Math.round(i*SEATS/a.length)]=n);return t};
 let sel0=null,focusName=false;
-let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,hu:true,snd:true,voice:false};
+let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,rl:2,hu:true,snd:true,voice:false};
 let S=null,undo=[];
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({C,S,undo}))}catch{}};
-const load=d=>{if(d?.C)C={...C,...d.C,g:{...C.g,...d.C.g}};if(C.pl){if(!d.C.tb)C.tb=spread(C.pl.join()===OLD?CREW:C.pl);delete C.pl}S=d?.S||null;if(S&&S.pl[0].s==null)S.pl.forEach((p,i)=>p.s=Math.round(i*SEATS/S.pl.length));undo=d?.undo||[];if(undo[0]&&!undo[0].includes('"s":'))undo=[]};
+const load=d=>{if(d?.C)C={...C,...d.C,g:{...C.g,...d.C.g}};if(C.pl){if(!d.C.tb)C.tb=spread(C.pl.join()===OLD?CREW:C.pl);delete C.pl}S=d?.S||null;if(S&&S.pl[0].s==null)S.pl.forEach((p,i)=>p.s=Math.round(i*SEATS/S.pl.length));S?.pl.forEach(p=>{p.r??=0;p.r2??=0});undo=d?.undo||[];if(undo[0]&&!undo[0].includes('"s":'))undo=[]};
 
 /* ядро */
 const live=()=>S.pl.filter(p=>!p.out);
@@ -295,13 +314,14 @@ const advance=dt=>{
     let st=dt;if(!last)st=Math.min(st,S.left);if(m)st=Math.min(st,S.mleft);
     dt-=st;if(!last)S.left-=st;if(m)S.mleft-=st;
     if(S.msg){S.msgLeft-=st;if(S.msgLeft<=0){S.msg='';ch=true}}
-    if(m&&S.mleft<=0){drawMini();ch=true}
+    if(m&&S.mleft<=0){undo=[];S.lastOut=null;drawMini();ch=true}
     if(!last&&S.left<=0){ch=true;if(S.i<S.seq.length-1){S.i++;enter()}else{S.left=0;say('Последний уровень: блайнды больше не растут',1e9)}}
   }
   if(!S.warned&&S.left>0&&S.left<=60000&&seg().m>1){S.warned=true;signal(1,'Минута до конца')}
   return ch};
-const snap=()=>{const {pl,bag,log,mini,held,last,lastG,mleft}=S;undo.push(JSON.stringify({pl,bag,log,mini,held,last,lastG,mleft}));if(undo.length>20)undo.shift()};
-const doUndo=()=>{const u=undo.pop();if(!u)return;const d=JSON.parse(u);if(d.mini||!S.mini)delete d.mleft;Object.assign(S,d)};
+const snap=()=>{S.lastOut=null;const {pl,bag,log,mini,held,last,lastG,mleft}=S;undo.push(JSON.stringify({pl,bag,log,mini,held,last,lastG,mleft}));if(undo.length>20)undo.shift()};
+const doUndo=()=>{const u=undo.pop();if(!u)return;const d=JSON.parse(u);if(d.mini||!S.mini)delete d.mleft;Object.assign(S,d);S.lastOut=null;unwin()};
+const unwin=()=>{if(live().length>1&&S.msg.startsWith('Победа')){S.msg='';S.run=true;S.at=Date.now()}};
 const fixMini=()=>{
   const m=S.mini,n=live().length;
   if(n===1){S.mini=null;S.run=false;say(`Победа: ${live()[0].n}`,1e9);log(`Победа: ${live()[0].n}`);return}
@@ -311,13 +331,22 @@ const fixMini=()=>{
 const begin=()=>{
   const who=C.tb.map((n,s)=>({n,s})).filter(x=>x.n!=null),names=who.map((x,i)=>x.n.trim()||`Игрок ${i+1}`),seq=[];
   LV.forEach((_,l)=>{seq.push({l,m:C.min[l]});if(l===7&&C.brk>0)seq.push({brk:1,m:C.brk})});
-  S={cfg:JSON.parse(JSON.stringify(C)),seq,i:0,left:0,mleft:C.iv*60000,run:true,at:Date.now(),nid:names.length,
+  S={lastOut:null,cfg:JSON.parse(JSON.stringify(C)),seq,i:0,left:0,mleft:C.iv*60000,run:true,at:Date.now(),nid:names.length,
     pl:names.map((n,id)=>newP(id,n,who[id].s)),bag:[],log:[],mini:null,held:null,last:rnd(names.length),lastG:null,msg:'',msgLeft:0};
   undo=[];fill();enter(true);
   const f=names[rnd(names.length)];
   say(`Жребий: первый обычный баттон — ${f}`,180000);log(`Старт. Первый обычный баттон по жребию: ${f}`);
   signal(1,`Поехали. Первый баттон: ${f}`)};
-const newP=(id,n,s)=>({id,n,s,out:false,c:Object.fromEntries(POS.map(g=>[g,0])),k:Object.fromEntries(POS.map(g=>[g,0])),kt:0});
+/* ребаи */
+const rbOpen=()=>!seg().brk&&lvlIdx()<8,rbMax=()=>S.cfg.rl||2;
+let tip='',tipT=0;
+const note=(t,ms=12000)=>{tip=t;clearTimeout(tipT);tipT=setTimeout(()=>{tip='';if(S)render()},ms)};
+const doRb=(id,k)=>{
+  if(byId(id).out&&S.lastOut===id)doUndo();
+  snap();const p=byId(id);if(p.out){p.out=false;level(p);unwin()}
+  p.r++;if(k===2)p.r2++;log(`${p.n}: ребай ${nf(500*k)}, всего ${p.r}`);
+  note(`${p.n}: ребай ${nf(500*k)}. Выдать ${GIVE}${k===2?', 1 × 500':''}`,25000)};
+const newP=(id,n,s)=>({id,n,s,r:0,r2:0,out:false,c:Object.fromEntries(POS.map(g=>[g,0])),k:Object.fromEntries(POS.map(g=>[g,0])),kt:0});
 
 /* звук и сон экрана */
 let ac=null,lock=null;
@@ -348,7 +377,7 @@ const sums=()=>{
   const h=x=>`${Math.floor(x/60)} ч ${x%60} мин`;
   $('sum').textContent=e||`Все 14 уровней: ${h(m+C.brk)}. К концу 11-го: ${h(C.min.slice(0,11).reduce((a,b)=>a+b,0)+C.brk)}.${t?` Мини-игра каждые ${C.iv} мин.`:''}`};
 const setup=()=>{
-  drawSetup();
+  drawSetup();chipBox();
   $('slv').innerHTML=LV.map(([a,b],i)=>`<div class="lv num"><span>${i+1}</span><b>${a} / ${b}</b><input id="m${i}" data-m="${i}" type="number" min="1" max="120" inputmode="numeric" value="${C.min[i]}" aria-label="Минуты, уровень ${i+1}"><span>мин</span></div>`+(i===7?`<div class="lv brk num"><span></span><b>Перерыв</b><input id="brk" type="number" min="0" max="120" inputmode="numeric" value="${C.brk}" aria-label="Минуты перерыва"><span>мин</span></div>`:'')).join('');
   $('sgm').innerHTML=Object.entries(G).map(([k,g])=>`<div class="gm"><label><input type="checkbox" id="g-${k}" data-g="${k}"${C.g[k]?' checked':''}><span><b>${g.n}</b><small>${g.d}</small></span></label>${
     k==='s72'&&C.g.s72?`<div class="row">${segm('b72',C.b72,bbs)}</div>`:''}${
@@ -360,13 +389,14 @@ const setup=()=>{
 /* стол: овал и 10 мест; место 0 сверху по центру, дальше по часовой */
 const felt=(b,id,prog)=>{
   const W=b.clientWidth,H=b.clientHeight;if(!W||!H)return null;
-  const mx=Math.min(74,W*.15),my=34,R=Math.min(W-2*mx,H-2*my)/2,r=(d,x)=>`x="${mx+d}" y="${my+d}" width="${W-2*mx-2*d}" height="${H-2*my-2*d}" rx="${R-d}" ${x}`;
+  const mx=b.id==='table'?Math.min(96,W*.15):Math.min(74,W*.15),my=34,R=Math.min(W-2*mx,H-2*my)/2,r=(d,x)=>`x="${mx+d}" y="${my+d}" width="${W-2*mx-2*d}" height="${H-2*my-2*d}" rx="${R-d}" ${x}`;
   b.querySelector('svg').innerHTML=`<defs><radialGradient id="${id}g" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#16704f"/><stop offset="1" stop-color="#0b4632"/></radialGradient></defs>
   <rect ${r(-6,'fill="rgba(0,0,0,.35)" transform="translate(0 12)"')}/><rect class="rim" ${r(0,`fill="url(#${id}g)" stroke="#3b2417" stroke-width="26"`)}/><rect ${r(-9,'fill="none" stroke="#6b4630" stroke-width="3"')}/>
   <rect ${r(32,'fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"')}/>${prog?`<rect id="prog" ${r(32,'fill="none" stroke="#f2c230" stroke-width="7" stroke-linecap="round" pathLength="1000"')}/>`:''}`;
-  if(W<=560){const y=[.045,.13,.215,.79,.875,.96,.875,.79,.215,.13];return y.map((v,i)=>({x:W*(i%5?i<5?.78:.22:.5),y:H*v}))}
+  if(tall(b)){const y=[.045,.13,.215,.79,.875,.96,.875,.79,.215,.13];return y.map((v,i)=>({x:W*(i%5?i<5?.78:.22:.5),y:H*v}))}
   const rim=b.querySelector('.rim'),L=rim.getTotalLength(),top=(W-2*mx-2*R)/2;
   return Array.from({length:SEATS},(_,i)=>rim.getPointAtLength((top+L*i/SEATS)%L))};
+const tall=b=>b.clientWidth<b.clientHeight*1.15;
 let spots=null,sspots=null;
 const drawTable=()=>{spots=felt($('table'),'t',1)||spots;if(S&&spots){seats();clock()}};
 const drawSetup=()=>{
@@ -375,6 +405,15 @@ const drawSetup=()=>{
   $('smid').innerHTML=sel0==null?'<b>Перетащите имя на нужное место</b><span class="hint">Или нажмите на имя, потом на место. Нажмите «+», чтобы добавить игрока.</span>'
     :`<input id="sname" maxlength="16" value="${esc(C.tb[sel0])}" placeholder="Имя" aria-label="Имя игрока"><div class="row" style="justify-content:center"><button class="go" data-a="seatOk">Готово</button><button data-a="unseat">Убрать</button></div><span class="hint">Нажмите другое место, чтобы пересадить.</span>`;
   if(focusName){focusName=false;$('sname')?.focus()}};
+const chipBox=()=>{
+  const n=C.tb.filter(x=>x!=null).length,few=CHIP.some(c=>c[3]*n>c[4]);
+  const st=CHIP.map(([v,f,e,k],i)=>{const x=50+i*100;let g='';for(let j=0;j<Math.max(k,1);j++){const y=140-j*11;g+=`<path d="M${x-36} ${y-9}v9a36 11 0 0 0 72 0v-9z" fill="${e}"/><ellipse cx="${x}" cy="${y-9}" rx="36" ry="11" fill="${f}" stroke="${e}" stroke-width="2" stroke-dasharray="8 6"/>`}
+    const y=140-(Math.max(k,1)-1)*11;return `<g${k?'':' opacity=".45"'}>${g}<text x="${x}" y="${y-4}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="${v>99?'#fff':'#1b1b1b'}">${v}</text></g><text x="${x}" y="178" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="${k?21:14}" fill="#fff">${k?'×'+k:'в банке'}</text>`}).join('');
+  const row=(t,f)=>`<tr><td>${t}</td>${CHIP.map(c=>`<td>${f(c)||'—'}</td>`).join('')}</tr>`;
+  $('chips').innerHTML=`<h2>Раздайте фишки</h2><p>Каждому игроку 27 фишек на 500, это 250 больших блайндов.</p><svg id="stacks" viewBox="0 0 500 186" role="img" aria-label="Каждому: ${GIVE}">${st}</svg>
+  <table><tr><th></th>${CHIP.map(c=>`<th><span class="dot" style="background:${c[1]}"></span>${c[0]}</th>`).join('')}</tr>${row('Одному',c=>c[3])}${row(`На ${n}`,c=>c[3]*n)}${few?'':row('В банке',c=>c[4]-c[3]*n)}</table>
+  ${few?'<p class="err" style="margin-top:10px">Набора из 300 фишек хватает на 8 игроков.</p>':''}
+  <div class="row"><span>Ребаев на игрока, не больше</span>${segm('rl',C.rl,[[2,'2'],[3,'3']])}</div>`};
 const swap=(a,b)=>{[C.tb[a],C.tb[b]]=[C.tb[b],C.tb[a]]};
 let drag=null,dragged=false;
 const nearest=(x,y)=>sspots.map((q,i)=>[Math.hypot(q.x-x,q.y-y),i]).sort((a,b)=>a[0]-b[0])[0];
@@ -390,7 +429,8 @@ const seats=()=>{
   if(!spots)return;const m=S.mini;
   let sb,bb;if(m&&G[m.g].b){const two=live().length===2;sb=two?m.btn:after(m.btn,1);bb=after(m.btn,two?1:2)}
   $('seats').innerHTML=S.pl.map(p=>{const q=spots[p.s],d=m&&m.btn===p.id,has=m?.has?.includes(p.id);
-    return `<div class="seat${p.out?' out':''}${d?' d':''}${has?' has':''}" style="left:${q.x}px;top:${q.y}px"><span>${esc(p.n)}</span>${d?'<i class="d" title="Баттон">D</i>':''}${sb===p.id&&!d?'<i title="Малый блайнд">МБ</i>':''}${bb===p.id?'<i title="Большой блайнд">ББ</i>':''}${has?`<button class="nut" data-a="nut" data-v="${p.id}" aria-label="${esc(p.n)}: сдать фишку NUT"${m.pay?' disabled':''}>NUT</button>`:''}</div>`}).join('')};
+    const e=!(p.s%5)?`left:${q.x}px`:tall($('table'))?p.s<5?'left:auto;right:2px;transform:translate(0,-50%)':'left:2px;transform:translate(0,-50%)':`left:${q.x+(p.s<5?20:-20)}px`;
+    return `<div class="seat${p.out?' out':''}${d?' d':''}${has?' has':''}" style="${e};top:${q.y}px"><button class="nm" data-a="out" data-v="${p.id}" title="${p.out?'Вернуть в игру':'Вылет'}" aria-label="${esc(p.n)}: ${p.out?'вернуть в игру':'вылет'}">${esc(p.n)}</button>${d?'<i class="d" title="Баттон">D</i>':''}${sb===p.id&&!d?'<i title="Малый блайнд">МБ</i>':''}${bb===p.id?'<i title="Большой блайнд">ББ</i>':''}${has?`<button class="nut" data-a="nut" data-v="${p.id}" aria-label="${esc(p.n)}: сдать фишку NUT"${m.pay?' disabled':''}>NUT</button>`:''}${rbOpen()||p.r?`<button class="rb num" data-a="rb" data-v="${p.id}" title="Ребай" aria-label="${esc(p.n)}: ребай, было ${p.r}"${rbOpen()?'':' disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2M20 3.500v5.500h-5.500M20 13a8 8 0 0 1-14 4l-2-2M4 20.500v-5.500h5.500"/></svg>${p.r}</button>`:''}</div>`}).join('')};
 const steps=m=>{
   const n=live().length,B=b=>`<b>${nf(b)}</b>`,P=id=>`<b>${esc(nm(id))}</b>`,two=n===2;
   if(m.g==='bomb')return [`Все ${n} ставят по ${B(m.bb)}. В банке ${B(n*m.bb)}`,'Блайндов и ставок до флопа нет, сразу открываем флоп',`Первым говорит ${P(after(m.btn,1))}, последним ${P(m.btn)}`];
@@ -418,6 +458,8 @@ const side=()=>{
   }else h=`<div><h3>${live().length<2?'Игра окончена':live().length<3?'Хедз-ап, играем обычный покер':'Мини-игры по таймеру выключены'}</h3></div>`;
   if(live().length>2)for(const [k,b,c] of [['s72',S.cfg.b72,['7','2','a']],['hand',S.cfg.bh,S.cfg.hand]])if(S.cfg.g[k])
     h+=`<div class="bn">${cards(...c)}<div><b>${k==='s72'?'7-2':'Рука вечера'}</b><small>${k==='hand'?handName(c)+'. ':''}Каждый платит ${b}&nbsp;ББ&nbsp;=&nbsp;${nf(b*bbNow())}</small></div><button class="pale" data-a="bn" data-v="${k}">Сыграла</button></div>`;
+  if(!m){const re=S.pl.reduce((a,p)=>a+p.r,0),all=500*S.pl.reduce((a,p)=>a+1+p.r+p.r2,0);
+    h+=`<div class="bn" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><small>Ребаев</small><b>${re}</b></div><div><small>В игре</small><b>${nf(all)}</b></div><div><small>Средний стек</small><b>${nf(Math.round(all/live().length))}</b></div></div>`}
   el.innerHTML=h};
 const clock=()=>{
   const s=seg();$('clock').textContent=fmt(S.left);$('clock').classList.toggle('warn',S.left<=60000);
@@ -433,8 +475,8 @@ const render=()=>{
   $('nowl').textContent=s.brk?'Сейчас':'Блайнды';put('blinds',s.brk?'Перерыв':LV[l].map(nf).join(' / '));
   $('nx').hidden=!n;if(n){$('nxl').textContent=n.brk?'После перерыва':'Дальше';put('next',LV[n.brk?l+1:n.l].map(nf).join(' / '))}
   const g=S.gap?Math.round(S.gap/60000):0;
-  $('msg').hidden=!S.msg&&!S.gap;
-  $('msg').innerHTML=S.gap?`Страница спала ${g} мин. Что делать с этим временем?<br><button class="dark" data-a="gapYes">Учесть</button><button class="dark" data-a="gapNo">Продолжить с места остановки</button>`:esc(S.msg);
+  $('msg').hidden=!tip&&!S.msg&&!S.gap;
+  $('msg').innerHTML=S.gap?`Страница спала ${g} мин. Что делать с этим временем?<br><button class="dark" data-a="gapYes">Учесть</button><button class="dark" data-a="gapNo">Продолжить с места остановки</button>`:esc(tip||S.msg);
   $('play').textContent=S.run?'Пауза':'Продолжить';$('undo').disabled=!undo.length;
   if(!spots)drawTable();seats();side();clock()};
 
@@ -447,11 +489,12 @@ const D={
   dLv:()=>`<h2>Уровни</h2><table><tr><th>Уровень</th><th>Блайнды</th><th>Мин</th><th>Ребай</th></tr>${S.seq.map((s,i)=>`<tr class="${i===S.i?'now':''}">${s.brk?`<td>Перерыв</td><td>1 → 5</td><td>${s.m}</td><td>закрыт</td>`:`<td>${s.l+1}</td><td>${LV[s.l].map(nf).join(' / ')}</td><td>${s.m}</td><td>${s.l<5?'500':s.l<8?'500 / 1000':'нет'}</td>`}</tr>`).join('')}</table>${close}`,
   dFair:()=>`<h2>Кто был на баттоне в мини-играх</h2><div class="scroll"><table><tr><th>Игрок</th>${POS.filter(g=>S.cfg.g[g]).map(g=>`<th>${G[g].n}</th>`).join('')}<th>Всего</th></tr>${S.pl.map(p=>`<tr><td>${esc(p.n)}${p.out?' (вылет)':''}</td>${POS.filter(g=>S.cfg.g[g]).map(g=>`<td>${p.c[g]||'—'}</td>`).join('')}<td><b>${total(p)}</b></td></tr>`).join('')}</table></div>
     <p style="margin-top:12px">Баттон получает тот, кто реже всех был на нём в этой игре. При равенстве — кто реже был во всех мини-играх, затем следующий по часовой.</p><h3>Журнал</h3>${S.log.map(e=>`<p class="num">${e.t} ${esc(e.x)}</p>`).join('')}${close}`,
-  dPl:()=>`<h2>Игроки и настройки</h2><p>Отмечайте только окончательный вылет. После ребая игрок остаётся в игре.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}</b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
+  dPl:()=>`<h2>Игроки и настройки</h2><p>Вылет и ребай можно отмечать прямо на столе: нажмите на имя или на красную кнопку рядом с ним.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}<small style="font-weight:500"> · ребаев ${p.r}</small></b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
     ${gaps().length?`<h3>Посадить нового игрока</h3><div class="row"><input id="newn" maxlength="16" placeholder="Имя" aria-label="Имя"><label class="row">между <select id="newa" style="background:#fff">${gaps().map(([s,a,b])=>`<option value="${s}">${esc(a)} и ${esc(b)}</option>`).join('')}</select></label><button class="dark" data-a="join">Посадить</button></div>`:''}
     <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label><label class="row"><input type="checkbox" id="voice2"${S.cfg.voice?' checked':''}> Голос</label></div>${close}`,
-  dRules:()=>`<h2>Правила</h2><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
+  dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
   dNew:()=>`<h2>Начать новую игру?</h2><p>Уровни, время, блайнды, очередь мини-игр и журнал этой игры сотрутся. Имена и настройки останутся, их можно будет поменять.</p><div class="row end"><button class="pale" data-a="close">Играем дальше</button><button class="dark" data-a="wipe">Новая игра</button></div>`,
+  rb:id=>{const p=byId(id),two=p.r2<2;return `<h2>Ребай: ${esc(p.n)}</h2><p>Выдать ${GIVE}.${two?' В двойной добавить 1 × 500: он стоит как два входа, но считается одним ребаем.':' Двойных уже было два, доступен только обычный.'}</p><div class="tiles"><button class="dark" data-a="rbx" data-k="1" data-v="${id}">500</button>${two?`<button class="dark" data-a="rbx" data-k="2" data-v="${id}">1 000, двойной</button>`:''}</div>${close}`},
   bn:k=>`<h2>${k==='s72'?'7-2':'Рука вечера'}: кто выиграл?</h2><p>Карты нужно показать.</p><div class="tiles">${live().map(p=>`<button class="dark" data-a="bnw" data-k="${k}" data-v="${p.id}">${esc(p.n)}</button>`).join('')}</div>${close}`,
   paid:t=>`<h2>${t}</h2><p>Если фишек не хватает, игрок отдаёт всё, что есть.</p>${close}`
 };
@@ -474,11 +517,18 @@ const A={
   hold(){snap();const m=S.mini;S.held={g:m.g,btn:m.btn};log(`${G[m.g].n}: отложили`);S.mini=null;S.mleft=S.cfg.iv*60000},
   bn(v){show('bn',v);return 1},
   bnw(v,e){snap();const k=e.dataset.k,b=(k==='s72'?S.cfg.b72:S.cfg.bh)*bbNow(),n=live().length-1,p=nm(+v);log(`${k==='s72'?'7-2':'Рука вечера'}: ${p} получает ${nf(b*n)}`);show('paid',`Каждый отдаёт ${nf(b)}. ${esc(p)} получает ${nf(b*n)}`)},
-  out(v){snap();const p=byId(+v);p.out=!p.out;log(`${p.n}: ${p.out?'вылет':'снова в игре'}`);if(!p.out){level(p);if(S.msg.startsWith('Победа'))S.msg=''}fixMini();show('dPl')},
+  out(v){
+    const id=+v,p=byId(id);
+    if(p.out){if(S.lastOut===id)doUndo();else{snap();p.out=false;level(p);unwin();log(`${p.n}: снова в игре`);fixMini()}note(`${p.n}: снова в игре`,5000)}
+    else{if(live().length<2)return 1;snap();p.out=true;S.lastOut=id;log(`${p.n}: вылет`);fixMini();note(`${p.n}: вылет. Ошиблись? Нажмите на имя ещё раз`,live().length<2?3000:12000)}
+    if(dlg.open)show('dPl')},
+  rb(v){const p=byId(+v);if(!rbOpen())return 1;
+    if(p.r>=rbMax())note(`${p.n}: больше нельзя, максимум ${rbMax()} ребая`);else if(lvlIdx()>=5){show('rb',p.id);return 1}else doRb(p.id,1)},
+  rbx(v,e){dlg.close();if(rbOpen())doRb(+v,+e.dataset.k)},rl(v){C.rl=+v},
   join(){const n=$('newn').value.trim();if(!n){$('newn').focus();return 1}snap();const s=+$('newa').value,at=S.pl.filter(p=>p.s<s).length,p=newP(S.nid++,n,s);S.pl.splice(at,0,p);if(S.last>=at)S.last++;level(p);log(`${n}: сел за стол`);show('dPl')},
   gapYes(){const g=S.gap;S.gap=0;S.run=true;S.at=Date.now();mute=true;advance(g);mute=false},gapNo(){S.gap=0;S.run=true;S.at=Date.now()},
   full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{});return 1},
-  close(){dlg.close();return 1},wipe(){S=null;undo=[];dlg.close();scrollTo(0,0)}
+  close(){dlg.close();return 1},wipe(){S=null;undo=[];tip='';dlg.close();scrollTo(0,0)}
 };
 for(const k of['dLv','dFair','dPl','dRules','dNew'])A[k]=()=>{show(k);return 1};
 document.addEventListener('click',e=>{
