@@ -118,6 +118,12 @@ input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--gold
 .card+.card{margin-left:-8px;transform:rotate(7deg)}
 .card.r{color:var(--red)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.stat{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.stat div{background:#e0ded4;border-radius:14px;padding:9px 14px 11px}
+.stat .avg{grid-column:1/-1;background:var(--ink);color:#fff}
+.stat span{display:block;font-weight:700;font-size:16px}
+.stat b{display:block;font:800 32px/1.1 var(--head);letter-spacing:-.02em;white-space:nowrap}
+.stat .avg b{font-size:50px}
 #bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #bar .sp{flex:1}#bar button{padding:8px 13px;font-size:15px}
 #bar #play{min-width:122px}
@@ -139,7 +145,7 @@ tr.now td{background:var(--gold);font-weight:800}
 @media(max-width:899px){#game{display:flex;flex-direction:column}#table{height:min(118vw,560px);flex:none}#side{overflow:visible}#side.on:not(.chips){order:-1}#mid{inset:14% 21%;--pw:58}}
 @media(max-width:560px){#table{height:620px}#mid{inset:26% 7%;--pw:86}.gm .row{margin-left:0}.seg button{padding:8px 9px;font-size:13px}.seat{max-width:42cqw}.nut{width:40px;height:40px;font-size:11px}#msg{padding:6px 10px}#stable{height:560px}}
 @media(min-width:900px){#game{height:100%;min-height:560px}}
-@media(min-width:900px) and (max-height:800px){#side{padding:14px 18px;gap:9px}#side ol{gap:3px;line-height:1.35}.bn{padding-top:8px}.who{padding:8px 14px}#side small{line-height:1.3;display:inline-block}#side.on .bn small{font-size:13px}.card{height:40px}}
+@media(min-width:900px) and (max-height:800px){.stat .avg b{font-size:42px}.stat b{font-size:28px}.stat div{padding:6px 14px 8px}#side{padding:14px 18px;gap:9px}#side ol{gap:3px;line-height:1.35}.bn{padding-top:8px}.who{padding:8px 14px}#side small{line-height:1.3;display:inline-block}#side.on .bn small{font-size:13px}.card{height:40px}}
 @media(min-width:561px) and (max-width:768px){#table{height:620px}#mid{inset:26% 15%;--pw:70}#stable{height:560px}}
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.seat .nm{max-width:26cqw;padding-left:9px}.rb{padding:0 7px;height:36px;gap:3px;font-size:16px}.rb svg{width:16px!important}.seat:has(.nm){padding:3px 4px;gap:3px}}
@@ -256,7 +262,7 @@ const KEY='poker-clock-1';
 const CREW=['Серега','Никита','Вадим','Эльдар','Эльвин'],OLD='Вадим,Серёга,Игрок 3,Игрок 4,Игрок 5';
 const SEATS=10,spread=a=>{const t=Array(SEATS).fill(null);a.forEach((n,i)=>t[Math.round(i*SEATS/a.length)]=n);return t};
 let sel0=null,focusName=false;
-let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,rl:2,hu:true,snd:true,voice:false};
+let C={tb:spread(CREW),min:defMin(),brk:10,g:Object.fromEntries(Object.keys(G).map(k=>[k,true])),b72:2,bh:2,hand:['3','2','o'],iv:10,rmax:3,hu:true,snd:true,voice:false};
 let S=null,undo=[];
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({C,S,undo}))}catch{}};
 const load=d=>{if(d?.C)C={...C,...d.C,g:{...C.g,...d.C.g}};if(C.pl){if(!d.C.tb)C.tb=spread(C.pl.join()===OLD?CREW:C.pl);delete C.pl}S=d?.S||null;if(S&&S.pl[0].s==null)S.pl.forEach((p,i)=>p.s=Math.round(i*SEATS/S.pl.length));S?.pl.forEach(p=>{p.r??=0;p.r2??=0});undo=d?.undo||[];if(undo[0]&&!undo[0].includes('"s":'))undo=[]};
@@ -338,7 +344,7 @@ const begin=()=>{
   say(`Жребий: первый обычный баттон — ${f}`,180000);log(`Старт. Первый обычный баттон по жребию: ${f}`);
   signal(1,`Поехали. Первый баттон: ${f}`)};
 /* ребаи */
-const rbOpen=()=>!seg().brk&&lvlIdx()<8,rbMax=()=>S.cfg.rl||2;
+const rbOpen=()=>!seg().brk&&lvlIdx()<8,rbMax=()=>S.cfg.rmax||3;
 let tip='',tipT=0;
 const note=(t,ms=12000)=>{tip=t;clearTimeout(tipT);tipT=setTimeout(()=>{tip='';if(S)render()},ms)};
 const doRb=(id,k)=>{
@@ -413,7 +419,7 @@ const chipBox=()=>{
   $('chips').innerHTML=`<h2>Раздайте фишки</h2><p>Каждому игроку 27 фишек на 500, это 250 больших блайндов.</p><svg id="stacks" viewBox="0 0 500 186" role="img" aria-label="Каждому: ${GIVE}">${st}</svg>
   <table><tr><th></th>${CHIP.map(c=>`<th><span class="dot" style="background:${c[1]}"></span>${c[0]}</th>`).join('')}</tr>${row('Одному',c=>c[3])}${row(`На ${n}`,c=>c[3]*n)}${few?'':row('В банке',c=>c[4]-c[3]*n)}</table>
   ${few?'<p class="err" style="margin-top:10px">Набора из 300 фишек хватает на 8 игроков.</p>':''}
-  <div class="row"><span>Ребаев на игрока, не больше</span>${segm('rl',C.rl,[[2,'2'],[3,'3']])}</div>`};
+  <div class="row"><span>Ребаев на игрока, не больше</span>${segm('rl',C.rmax,[[2,'2'],[3,'3']])}</div>`};
 const swap=(a,b)=>{[C.tb[a],C.tb[b]]=[C.tb[b],C.tb[a]]};
 let drag=null,dragged=false;
 const nearest=(x,y)=>sspots.map((q,i)=>[Math.hypot(q.x-x,q.y-y),i]).sort((a,b)=>a[0]-b[0])[0];
@@ -459,7 +465,7 @@ const side=()=>{
   if(live().length>2)for(const [k,b,c] of [['s72',S.cfg.b72,['7','2','a']],['hand',S.cfg.bh,S.cfg.hand]])if(S.cfg.g[k])
     h+=`<div class="bn">${cards(...c)}<div><b>${k==='s72'?'7-2':'Рука вечера'}</b><small>${k==='hand'?handName(c)+'. ':''}Каждый платит ${b}&nbsp;ББ&nbsp;=&nbsp;${nf(b*bbNow())}</small></div><button class="pale" data-a="bn" data-v="${k}">Сыграла</button></div>`;
   if(!m){const re=S.pl.reduce((a,p)=>a+p.r,0),all=500*S.pl.reduce((a,p)=>a+1+p.r+p.r2,0);
-    h+=`<div class="bn" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><small>Ребаев</small><b>${re}</b></div><div><small>В игре</small><b>${nf(all)}</b></div><div><small>Средний стек</small><b>${nf(Math.round(all/live().length))}</b></div></div>`}
+    h+=`<div class="stat num"><div class="avg"><span>Средний стек</span><b>${nf(Math.round(all/live().length))}</b></div><div><span>В игре</span><b>${nf(all)}</b></div><div><span>Ребаев</span><b>${re}</b></div></div><button class="pale" data-a="dSum">Итоги по ребаям</button>`}
   el.innerHTML=h};
 const clock=()=>{
   const s=seg();$('clock').textContent=fmt(S.left);$('clock').classList.toggle('warn',S.left<=60000);
@@ -485,14 +491,23 @@ const dlg=$('dlg');let dNow=null;
 const close='<div class="row end"><button class="dark" data-a="close">Закрыть</button></div>';
 /* свободные места: по одному, среднему, между каждыми двумя соседями */
 const gaps=()=>S.pl.flatMap((p,i)=>{const q=S.pl[(i+1)%S.pl.length],d=(q.s-p.s+SEATS)%SEATS||SEATS;return d>1?[[(p.s+Math.floor(d/2))%SEATS,p.n,q.n]]:[]});
+/* итоги: победитель, дальше от последнего вылета к первому */
+const places=()=>[...S.pl].sort((a,b)=>a.out-b.out||(b.oi||0)-(a.oi||0));
+const sumRows=()=>{const u=C.pr>0?C.pr:500;return places().map((p,i)=>({n:p.n,pl:live().length===1?i+1:p.out?i+1:0,r:p.r,d:p.r2,s:u*(p.r+p.r2),t:u*(1+p.r+p.r2)}))};
+const cnt=x=>`${x.r}${x.d?` (двойных ${x.d})`:''}`;
+const sumTable=()=>{const a=sumRows(),t=k=>a.reduce((q,x)=>q+x[k],0);
+  return `<table><tr><th>Игрок</th><th>Ребаев</th><th>На сумму</th><th>Всего со входом</th></tr>${a.map(x=>`<tr${x.pl===1?' class="now"':''}><td>${x.pl?x.pl+'. ':''}${esc(x.n)}</td><td>${cnt(x)}</td><td>${nf(x.s)}</td><td>${nf(x.t)}</td></tr>`).join('')}<tr><td><b>Итого</b></td><td><b>${t('r')}</b></td><td><b>${nf(t('s'))}</b></td><td><b>${nf(t('t'))}</b></td></tr></table><p style="margin-top:10px">${C.pr>0?'Суммы в деньгах.':'Суммы в фишках. Впишите цену входа, и они станут в деньгах.'} Двойной ребай стоит как два входа.</p>`};
+const sumText=()=>{const a=sumRows(),t=k=>a.reduce((q,x)=>q+x[k],0),m=C.pr>0?'':' фишек';
+  return `Итоги турнира\n\n${a.map(x=>`${x.pl?x.pl+'. ':'• '}${x.n}: ${x.r?`ребаев ${cnt(x)}, на ${nf(x.s)}${m}`:'без ребаев'}, всего со входом ${nf(x.t)}${m}`).join('\n\n')}\n\nВсего ребаев ${t('r')}, на ${nf(t('s'))}${m}. Общая сумма ${nf(t('t'))}${m}`};
 const D={
+  sum:()=>{const w=live().length===1;return `<h2>${w?`Победа: ${esc(live()[0].n)}`:'Итоги на сейчас'}</h2><div class="row" style="margin-bottom:10px"><label class="row">Цена одного входа <input id="pr" type="number" min="0" step="any" inputmode="decimal" value="${C.pr||''}" placeholder="не задана" style="width:130px"></label></div><div id="sumt">${sumTable()}</div><div class="row end">${w&&S.lastOut!=null?`<button class="pale" data-a="out" data-v="${S.lastOut}">Ошибка, вернуть: ${esc(nm(S.lastOut))}</button>`:''}<button class="pale" data-a="copy">Скопировать</button>${w?'<button class="pale" data-a="dNew">Новая игра</button>':''}<button class="dark" data-a="close">Закрыть</button></div>`},
   dLv:()=>`<h2>Уровни</h2><table><tr><th>Уровень</th><th>Блайнды</th><th>Мин</th><th>Ребай</th></tr>${S.seq.map((s,i)=>`<tr class="${i===S.i?'now':''}">${s.brk?`<td>Перерыв</td><td>1 → 5</td><td>${s.m}</td><td>закрыт</td>`:`<td>${s.l+1}</td><td>${LV[s.l].map(nf).join(' / ')}</td><td>${s.m}</td><td>${s.l<5?'500':s.l<8?'500 / 1000':'нет'}</td>`}</tr>`).join('')}</table>${close}`,
   dFair:()=>`<h2>Кто был на баттоне в мини-играх</h2><div class="scroll"><table><tr><th>Игрок</th>${POS.filter(g=>S.cfg.g[g]).map(g=>`<th>${G[g].n}</th>`).join('')}<th>Всего</th></tr>${S.pl.map(p=>`<tr><td>${esc(p.n)}${p.out?' (вылет)':''}</td>${POS.filter(g=>S.cfg.g[g]).map(g=>`<td>${p.c[g]||'—'}</td>`).join('')}<td><b>${total(p)}</b></td></tr>`).join('')}</table></div>
     <p style="margin-top:12px">Баттон получает тот, кто реже всех был на нём в этой игре. При равенстве — кто реже был во всех мини-играх, затем следующий по часовой.</p><h3>Журнал</h3>${S.log.map(e=>`<p class="num">${e.t} ${esc(e.x)}</p>`).join('')}${close}`,
   dPl:()=>`<h2>Игроки и настройки</h2><p>Вылет и ребай можно отмечать прямо на столе: нажмите на имя или на красную кнопку рядом с ним.</p>${S.pl.map(p=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-bottom:1px solid #d5d8d1"><b>${esc(p.n)}<small style="font-weight:500"> · ребаев ${p.r}</small></b><button class="pale" data-a="out" data-v="${p.id}"${!p.out&&live().length<2?' disabled':''}>${p.out?'Вернуть':'Вылет'}</button></div>`).join('')}
     ${gaps().length?`<h3>Посадить нового игрока</h3><div class="row"><input id="newn" maxlength="16" placeholder="Имя" aria-label="Имя"><label class="row">между <select id="newa" style="background:#fff">${gaps().map(([s,a,b])=>`<option value="${s}">${esc(a)} и ${esc(b)}</option>`).join('')}</select></label><button class="dark" data-a="join">Посадить</button></div>`:''}
     <h3>Настройки</h3><div class="row"><label class="row">Мини-игра каждые <input id="iv2" type="number" min="1" max="120" value="${S.cfg.iv}" style="width:84px"> мин</label></div><div class="row" style="margin-top:10px"><label class="row"><input type="checkbox" id="snd2"${S.cfg.snd?' checked':''}> Звук</label><label class="row"><input type="checkbox" id="voice2"${S.cfg.voice?' checked':''}> Голос</label></div>${close}`,
-  dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
+  dRules:()=>`<h2>Правила</h2><h3>Ребаи</h3><ul><li>Только после вылета, не больше ${rbMax()} на игрока. Уровни 1–5: 500. Уровни 6–8: 500 или 1 000, двойных не больше двух. Потом закрыты.</li><li>Ребай 500: ${GIVE}. Двойной: то же и 1 × 500.</li><li>В банке не хватает фишек: у лидера меняем 5 × 100 на 500 и 4 × 25 на 100.</li></ul><h3>Мини-игры</h3><ul><li>Мини-игра начинается со следующей раздачи. Текущую доигрываем.</li><li>Это дополнительная раздача со своим баттоном. Обычный баттон и очередь блайндов не сдвигаются.</li><li>Блайнды мини-игры берём с того уровня, на котором она выпала.</li><li>Каждая выбранная игра выпадает один раз, потом все заново в случайном порядке.</li><li>Отложенная игра выпадет следующей, с тем же баттоном.</li><li>Не хватает фишек на взнос: ставите, что есть, и играете за свою часть банка.</li></ul>${Object.entries(G).filter(([k])=>S.cfg.g[k]).map(([,g])=>`<h3>${g.n}</h3><ul>${g.r.map(r=>`<li>${r}</li>`).join('')}</ul>`).join('')}${close}`,
   dNew:()=>`<h2>Начать новую игру?</h2><p>Уровни, время, блайнды, очередь мини-игр и журнал этой игры сотрутся. Имена и настройки останутся, их можно будет поменять.</p><div class="row end"><button class="pale" data-a="close">Играем дальше</button><button class="dark" data-a="wipe">Новая игра</button></div>`,
   rb:id=>{const p=byId(id),two=p.r2<2;return `<h2>Ребай: ${esc(p.n)}</h2><p>Выдать ${GIVE}.${two?' В двойной добавить 1 × 500: он стоит как два входа, но считается одним ребаем.':' Двойных уже было два, доступен только обычный.'}</p><div class="tiles"><button class="dark" data-a="rbx" data-k="1" data-v="${id}">500</button>${two?`<button class="dark" data-a="rbx" data-k="2" data-v="${id}">1 000, двойной</button>`:''}</div>${close}`},
   bn:k=>`<h2>${k==='s72'?'7-2':'Рука вечера'}: кто выиграл?</h2><p>Карты нужно показать.</p><div class="tiles">${live().map(p=>`<button class="dark" data-a="bnw" data-k="${k}" data-v="${p.id}">${esc(p.n)}</button>`).join('')}</div>${close}`,
@@ -518,13 +533,15 @@ const A={
   bn(v){show('bn',v);return 1},
   bnw(v,e){snap();const k=e.dataset.k,b=(k==='s72'?S.cfg.b72:S.cfg.bh)*bbNow(),n=live().length-1,p=nm(+v);log(`${k==='s72'?'7-2':'Рука вечера'}: ${p} получает ${nf(b*n)}`);show('paid',`Каждый отдаёт ${nf(b)}. ${esc(p)} получает ${nf(b*n)}`)},
   out(v){
-    const id=+v,p=byId(id);
-    if(p.out){if(S.lastOut===id)doUndo();else{snap();p.out=false;level(p);unwin();log(`${p.n}: снова в игре`);fixMini()}note(`${p.n}: снова в игре`,5000)}
-    else{if(live().length<2)return 1;snap();p.out=true;S.lastOut=id;log(`${p.n}: вылет`);fixMini();note(`${p.n}: вылет. Ошиблись? Нажмите на имя ещё раз`,live().length<2?3000:12000)}
-    if(dlg.open)show('dPl')},
+    const id=+v,p=byId(id);tip='';
+    if(p.out){if(S.lastOut===id)doUndo();else{snap();p.out=false;level(p);unwin();log(`${p.n}: снова в игре`);fixMini()}}
+    else{if(live().length<2)return 1;snap();p.out=true;p.oi=1+Math.max(0,...S.pl.map(x=>x.oi||0));S.lastOut=id;log(`${p.n}: вылет`);fixMini()}
+    if(live().length===1)show('sum');else if(dlg.open)dNow[0]==='dPl'?show('dPl'):dlg.close()},
+  dSum(){show('sum');return 1},
+  copy(v,b){const ok=t=>{b.textContent=t};(navigator.clipboard?.writeText(sumText())??Promise.reject()).then(()=>ok('Скопировано'),()=>ok('Браузер не дал скопировать'));return 1},
   rb(v){const p=byId(+v);if(!rbOpen())return 1;
     if(p.r>=rbMax())note(`${p.n}: больше нельзя, максимум ${rbMax()} ребая`);else if(lvlIdx()>=5){show('rb',p.id);return 1}else doRb(p.id,1)},
-  rbx(v,e){dlg.close();if(rbOpen())doRb(+v,+e.dataset.k)},rl(v){C.rl=+v},
+  rbx(v,e){dlg.close();if(rbOpen())doRb(+v,+e.dataset.k)},rl(v){C.rmax=+v},
   join(){const n=$('newn').value.trim();if(!n){$('newn').focus();return 1}snap();const s=+$('newa').value,at=S.pl.filter(p=>p.s<s).length,p=newP(S.nid++,n,s);S.pl.splice(at,0,p);if(S.last>=at)S.last++;level(p);log(`${n}: сел за стол`);show('dPl')},
   gapYes(){const g=S.gap;S.gap=0;S.run=true;S.at=Date.now();mute=true;advance(g);mute=false},gapNo(){S.gap=0;S.run=true;S.at=Date.now()},
   full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{});return 1},
@@ -539,6 +556,7 @@ document.addEventListener('click',e=>{
 const minutes=(e,lo)=>{const v=Math.round(+e.value);return e.value!==''&&v>=lo&&v<=120?v:NaN};
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
+  if(t.id==='pr'){C.pr=Math.max(0,+t.value||0);$('sumt').innerHTML=sumTable();return store()}
   if(t.id==='sname'){C.tb[sel0]=t.value;$('sseats').children[sel0].firstElementChild.textContent=t.value||'Игрок'}else if(d.m)C.min[d.m]=minutes(t,1);
   else if(t.id==='brk')C.brk=minutes(t,0);else if(t.id==='iv')C.iv=minutes(t,1);
   else if(t.id==='all'){const v=minutes(t,1);if(v){C.min=C.min.map(()=>v);C.min.forEach((m,i)=>$('m'+i).value=m)}}
